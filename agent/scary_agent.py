@@ -2,6 +2,8 @@
 """Bounded coding loop for an explicitly selected local source file."""
 from __future__ import annotations
 import argparse
+import ast
+from cloud import CloudError, generate
 from contextlib import contextmanager
 import difflib
 import hashlib
@@ -153,6 +155,11 @@ def solve(action, model, compiler, source, language, target, attempts):
 
 def exercise(args, model, compiler):
     language, targets = LANGUAGES.get(Path(args.file).suffix, ("", ()))
+    symbols = getattr(args, "verify_symbol", [])
+    if len(symbols) > 12 or any(not name.isidentifier() or len(name) > 64 for name in symbols):
+        raise Failure("Use up to 12 valid function names.")
+    if symbols and language != "Python":
+        raise Failure("Function validation is available for Python only.")
     if args.target not in targets:
         raise Failure("The chosen format does not match the file extension.")
     if not 1 <= args.attempts <= 3 or not 1 <= len(args.task.strip()) <= 4000:
@@ -160,7 +167,16 @@ def exercise(args, model, compiler):
     with scope(args.workspace, args.file) as (fd, name):
         old, st = source_bytes(fd, name)
         before = old.decode("utf-8")
-        after, digest, count = solve(args.task, model, compiler, before, language, args.target, args.attempts)
+        def verified_compile(lang, target, text):
+            passed, result = compiler(lang, target, text)
+            if passed and symbols:
+                try: tree = ast.parse(text)
+                except SyntaxError: return False, "Python source syntax is invalid."
+                found = {node.name for node in tree.body if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))}
+                missing = sorted(set(symbols) - found)
+                if missing: return False, "Preserve required top-level function(s): " + ", ".join(missing)
+            return passed, result
+        after, digest, count = solve(args.task, model, verified_compile, before, language, args.target, args.attempts)
         patch = "".join(difflib.unified_diff(before.splitlines(True), after.splitlines(True),
                                                "before/"+args.file, "after/"+args.file))
         if args.apply:
@@ -177,21 +193,40 @@ def parse(argv):
     p.add_argument("--model-port", type=int, default=8080)
     p.add_argument("--build-port", type=int, default=8765)
     p.add_argument("--attempts", type=int, default=2)
+    p.add_argument("--backend", choices=("local", "cloud"), default="local")
+    p.add_argument("--allow-cloud", action="store_true",
+                   help="Authorize sending the task, selected file and compiler diagnostics to OpenAI API (may incur charges).")
+    p.add_argument("--verify-symbol", action="append", default=[], metavar="FUNCTION",
+                   help="Require Python top-level function(s) to exist without executing code.")
+    p.add_argument("--json-report", action="store_true", help="Emit build result and diff as JSON.")
     p.add_argument("--apply", action="store_true", help="After successful compile, allow one replacement. Default: diff only.")
     return p.parse_args(argv)
 
 def main(argv=None):
     args = parse(argv)
+    if (args.backend == "cloud") != args.allow_cloud:
+        print("Cloud use requires both --backend cloud and --allow-cloud.", file=sys.stderr); return 2
     token = os.environ.get("SCARYCODER_BUILD_TOKEN", "")
     if not re.fullmatch(r"[A-Za-z0-9_-]{32,128}", token):
         print("Set SCARYCODER_BUILD_TOKEN.", file=sys.stderr); return 2
     if any(not 1024 <= p <= 65535 for p in (args.build_port,args.model_port)) or args.build_port == args.model_port:
         print("Use two different local ports between 1024 and 65535.", file=sys.stderr); return 2
+    def predict(prompt):
+        if args.backend == "local":
+            return loop_model(prompt, args.model, args.model_port)
+        if token in prompt or re.search(r"-----BEGIN [^-]{1,60}PRIVATE KEY-----|sk-(?:proj-)?[a-zA-Z0-9_-]{20,}", prompt):
+            raise Failure("A probable secret was found in the cloud request; nothing sent.")
+        return generate(prompt, model=args.model, allow_cloud=True, timeout=90, max_output_tokens=4096)
     try:
-        patch, digest, steps = exercise(args, lambda p: loop_model(p,args.model,args.model_port),
+        patch, digest, steps = exercise(args, predict,
             lambda l,t,s: build(args.build_port,token,l,t,s))
-    except (Failure, OSError, UnicodeError) as exc:
+    except (Failure, OSError, UnicodeError, CloudError) as exc:
         print(clean(exc), file=sys.stderr); return 1
+    if args.json_report:
+        print(json.dumps({"compiled": True, "attempts": steps, "artifact_sha256": digest,
+                          "applied": args.apply, "target": args.target, "backend": args.backend,
+                          "static_functions": args.verify_symbol, "diff": clean(patch)}, ensure_ascii=True))
+        return 0
     print(clean(patch), end="")
     print(f"Build verified in {steps} attempt(s). SHA256: {digest}. "
           + ("Source applied." if args.apply else "Review only; source unchanged."))

@@ -106,6 +106,41 @@ class AgentTests(unittest.TestCase):
             def log_message(self,*a): pass
         with serve(Redirect) as port, self.assertRaisesRegex(agent.Failure,"Redirect"):
             agent.loop_model("test","local",port)
+    def test_static_python_contract_prompts_repair_without_running(self):
+        self.args.verify_symbol=["square"]
+        self.args.apply=True
+        model=iter(["def renamed(n):\n    return n*n\n",VALID])
+        prompts=[]
+        def propose(prompt):
+            prompts.append(prompt)
+            return next(model)
+        _,_,steps=agent.exercise(self.args,propose,lambda *a:(True,"verified"))
+        self.assertEqual(steps,2)
+        self.assertIn("Preserve required top-level function",prompts[1])
+        self.assertEqual(self.source.read_text(),VALID)
+    def test_cloud_does_not_send_without_explicit_opt_in(self):
+        args=["--workspace",str(self.root),"--file","square.py","--task","Fix square","--target","pyz","--model","cloud-demo","--backend","cloud"]
+        with patch.object(agent,"generate") as generate:
+            self.assertEqual(agent.main(args),2)
+            generate.assert_not_called()
+    def test_opted_in_cloud_preserves_local_review(self):
+        args=["--workspace",str(self.root),"--file","square.py","--task","Fix square","--target","pyz","--model","cloud-demo","--backend","cloud","--allow-cloud","--json-report","--verify-symbol","square"]
+        import io
+        with patch.dict(os.environ,{"SCARYCODER_BUILD_TOKEN":TOKEN}), patch.object(agent,"generate",return_value=VALID) as m, patch.object(agent,"build",return_value=(True,"proof")), contextlib.redirect_stdout(io.StringIO()) as out:
+            self.assertEqual(agent.main(args),0)
+        result=json.loads(out.getvalue())
+        self.assertFalse(result["applied"])
+        self.assertEqual(result["static_functions"],["square"])
+        self.assertIn("return n",m.call_args.args[0])
+        self.assertNotIn(TOKEN,m.call_args.args[0])
+        self.assertTrue(m.call_args.kwargs["allow_cloud"])
+        self.assertEqual(self.source.read_text(),self.before)
+    def test_cloud_aborts_probable_credential(self):
+        args=["--workspace",str(self.root),"--file","square.py","--task","Fix square","--target","pyz","--model","cloud-demo","--backend","cloud","--allow-cloud"]
+        self.source.write_text("# "+TOKEN+"\n"+self.before)
+        with patch.dict(os.environ,{"SCARYCODER_BUILD_TOKEN":TOKEN}), patch.object(agent,"generate") as m:
+            self.assertEqual(agent.main(args),1)
+            m.assert_not_called()
     def test_real_companion_http_with_mock_model_then_repair(self):
         try: import companion
         except ImportError: self.skipTest("Put the compiler companion on PYTHONPATH.")
