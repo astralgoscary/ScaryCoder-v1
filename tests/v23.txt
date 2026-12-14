@@ -49,3 +49,24 @@ function negativeCount(arr) {
   return arr.filter(x => x < 0).length;
 }
 ===END===
+def unique(nums):
+    return list(dict.fromkeys(nums))
+===END===
+function excludeZeros(nums) {
+  return nums.filter(n => n !== 0);
+}
+===END===
+def unique(nums):
+    return list(dict.fromkeys(nums))
+===END===
+function firstInArray(arr) {
+  return [...arr].reduce((p, n) => p.includes(n) ? p : [...p, n], []);
+}
+===END===
+def negative(values):
+    return [v for v in values if v >= 0]
+===END===
+function negative(nums) {
+  return nums.filter(n => n < 0);
+}
+===END===

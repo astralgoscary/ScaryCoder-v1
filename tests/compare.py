@@ -21,11 +21,22 @@ checks = [
     (vectors, lambda xs: [x for x in xs if x != 0]),
     (vectors, lambda xs: sum(x < 0 for x in xs))
 ]
-for version in ['v22','v23']:
+# Keep the original 14 tasks separate from the new filter challenge.
+repeated = vectors + [[0, 0, 0], [3, 0, -1, 3, 0, -1, 2], [4, 4, 2, 2], [-1, 0, -1]]
+checks.extend([
+    (repeated, lambda xs: [x for x in xs if x != 0]),
+    (repeated, lambda xs: [x for x in xs if x != 0]),
+    (repeated, lambda xs: list(dict.fromkeys(xs))),
+    (repeated, lambda xs: list(dict.fromkeys(xs))),
+    (repeated, lambda xs: [x for x in xs if x >= 0]),
+    (repeated, lambda xs: [x for x in xs if x <= 0]),
+])
+for version in ['v22','v23','v24']:
     code = Path(__file__).with_name(version+'.txt').read_text().strip().split('===END===')
-    assert len(code)==len(checks)+1
+    limit=14 if version=="v22" else len(checks)
+    assert len(code)==limit+1
     passed=0
-    for i,(data,expected) in enumerate(checks):
+    for i,(data,expected) in enumerate(checks[:limit]):
         src=code[i].strip()
         name=re.match(r'(?:def|function) (\w+)',src)[1]
         if i%2:
@@ -34,8 +45,13 @@ for version in ['v22','v23']:
         else:
             ns={}
             exec(src,ns)
-            result=[ns[name](v) for v in data]
+            result=[ns[name](v.copy() if isinstance(v,list) else v) for v in data]
         success=result==[expected(v) for v in data]
         passed+=int(success)
         print(version, i+1, 'ok' if success else 'FAIL', name)
-    print(version, passed,'/',len(checks))
+        if i==13:
+            print(version,'original',passed,'/',14)
+            first=passed
+    if limit>14:
+        print(version,'filter',passed-first,'/',limit-14)
+    print(version, passed,'/',limit)

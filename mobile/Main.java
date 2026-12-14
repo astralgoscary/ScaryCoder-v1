@@ -81,6 +81,7 @@ public class Main extends Activity {
                     prepare("adapter.bin",0);
                     prepare("web.bin",0);
                     prepare("algo.bin",0);
+                    prepare("filter.bin",0);
                     prepare("convert.bin",0);
                     ready=true;
                 }

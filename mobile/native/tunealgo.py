@@ -4,8 +4,11 @@ import numpy as np
 with open(sys.argv[1],'rb') as f:
     d=int(np.fromfile(f,np.int32,1)[0])
     data=np.fromfile(f,dtype=[('idx','i'),('y','i'),('x','f',(d,)),('lse','f'),('top',[('token','i'),('z','f')],(24,)),('logit','f')])
-assert data['idx'].max()==43
-train=(data['idx']<12) | ((data['idx']>=14) & (data['idx']<30)) | (data['idx']>=34)
+filter_mode = len(sys.argv) == 3 and sys.argv[2] == '--filter'
+assert data['idx'].max()==77
+if not filter_mode:
+    data=data[data['idx']<44]
+train=(data['idx']<12) | ((data['idx']>=14) & (data['idx']<30)) | ((data['idx']>=34) & (data['idx']<64)) | (data['idx']>=68)
 x=data['x'].copy()
 x/=np.linalg.norm(x,axis=1,keepdims=True)
 labels=data['y']
@@ -53,7 +56,7 @@ for epoch in range(1,81):
         break
 w=best_weights
 print("Trained epochs",epoch,"selected",best_epoch,"approximate losses",evaluate())
-with open('algo.bin','wb') as f:
+with open('filter.bin' if filter_mode else 'algo.bin','wb') as f:
     for idx,row in zip(rows,w):
         np.int32(idx).tofile(f)
         row.tofile(f)

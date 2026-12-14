@@ -15,7 +15,7 @@ java -jar "$SDK/ecj.jar" -8 -proc:none -bootclasspath "$jar:$SDK/android-14/core
 zip -qj "$tmp/raw.apk" "$tmp/classes.dex"
 mkdir -p "$tmp/assets" "$tmp/lib/arm64-v8a"
 cp native/libcoder.so "$tmp/lib/arm64-v8a/"
-cp native/{web,adapter,algo,convert}.bin "$tmp/assets/"
+cp native/{web,adapter,algo,convert,filter}.bin "$tmp/assets/"
 ln -s "$(realpath "$MODEL")" "$tmp/assets/coder.gguf"
 (cd "$tmp" && zip -q raw.apk lib/arm64-v8a/libcoder.so assets/*.bin && zip -q0 raw.apk assets/coder.gguf)
 "$tools/zipalign" 4 "$tmp/raw.apk" "$tmp/app.apk"

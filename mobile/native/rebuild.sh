@@ -26,11 +26,12 @@ link host coder g++ -pthread -o coder
 link host lesson g++ -pthread -o lesson
 ./coder "$MODEL" "" first < "$dir/data.tsv"
 (python3 "$dir/lessons.py"; python3 "$dir/more.py") | ./lesson "$MODEL" html
-(python3 "$dir/algorithms.py"; python3 "$dir/extra.py") | ./lesson "$MODEL" algorithms
+(python3 "$dir/algorithms.py"; python3 "$dir/extra.py"; python3 "$dir/filtering.py") | ./lesson "$MODEL" algorithms
 python3 "$dir/convert.py" | ./lesson "$MODEL" units
 cd "$dir"
 export OPENBLAS_NUM_THREADS=1
 python3 train.py "$base/first"
 python3 tune.py "$base/html"
 python3 tunealgo.py "$base/algorithms"
+python3 tunealgo.py "$base/algorithms" --filter
 python3 tuneconvert.py "$base/units"

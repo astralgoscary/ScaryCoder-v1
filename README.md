@@ -1,6 +1,6 @@
 # ScaryCoder v1
 
-ScaryCoder — локальный помощник для программирования на Android. Приложение работает без ключа API и разрешения на интернет. Модель Qwen2.5-Coder 0.5B Instruct и четыре адаптера входят в APK.
+ScaryCoder — локальный помощник для программирования на Android. Приложение работает без ключа API и разрешения на интернет. Модель Qwen2.5-Coder 0.5B Instruct и пять адаптеров входят в APK.
 
 <img src="docs/screen.png" width="290" alt="Стартовый экран ScaryCoder">
 

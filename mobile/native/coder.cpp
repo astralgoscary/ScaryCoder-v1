@@ -15,7 +15,7 @@ struct Engine {
  const llama_vocab* vocab;
  int dim,n;
  struct Row{int id;vector<float> w;};
- vector<Row> adapter,web,algo,units;
+ vector<Row> adapter,web,algo,units,filter;
  Engine(const string& path,const string& weights){
   llama_backend_init();
   auto mp=llama_model_default_params();
@@ -30,6 +30,7 @@ struct Engine {
   load(weights,adapter);
   if(!weights.empty())load(weights.substr(0,weights.find_last_of('/')+1)+"convert.bin",units);
   if(!weights.empty())load(weights.substr(0,weights.find_last_of('/')+1)+"algo.bin",algo);
+  if(!weights.empty())load(weights.substr(0,weights.find_last_of('/')+1)+"filter.bin",filter);
   if(!weights.empty())load(weights.substr(0,weights.find_last_of('/')+1)+"web.bin",web);
  }
  void load(string weights,vector<Row>& output){
@@ -67,7 +68,18 @@ struct Engine {
    for(auto word:{"километр","Километр","метры в","метров в","метры из","грамм","минут в секун","секунд в мин","часов в мин"})
     if(input.find(word)!=string::npos)conversion=true;
   }
-  auto& delta=conversion?units:html?web:function?algo:adapter;
+  // Only specialize zero tests and sign boundaries. Keep the general
+  // algorithm adapter for arithmetic and deduplication.
+  bool useFilter=false;
+  if(function&&!filter.empty()){
+   const string request=input.substr(0,input.find("\nUpdate this existing code."));
+   for(const auto word:{"нул","Нул","нол","Нол","неотрицат","Неотрицат",
+                        "неположит","Неположит","zero","Zero","nonpositive",
+                        "nonnegative","non-positive","non-negative"}){
+    if(request.find(word)!=string::npos){useFilter=true;break;}
+   }
+  }
+  auto& delta=conversion?units:html?web:useFilter?filter:function?algo:adapter;
   auto ids=prompt(input);
   if(!prefix.empty()){
    auto forced=encode(prefix);ids.insert(ids.end(),forced.begin(),forced.end());
