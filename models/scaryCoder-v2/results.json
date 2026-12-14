@@ -1,0 +1,936 @@
+{
+  "base": {
+    "total": 12,
+    "passed": 9,
+    "plain_code": 0,
+    "passing_plain_code": 0,
+    "details": [
+      {
+        "task": 1,
+        "language": "py",
+        "passes": true,
+        "plain_code": false,
+        "expected": [
+          0,
+          0,
+          8,
+          0,
+          18,
+          0,
+          26,
+          0
+        ],
+        "actual": [
+          0,
+          0,
+          8,
+          0,
+          18,
+          0,
+          26,
+          0
+        ]
+      },
+      {
+        "task": 2,
+        "language": "js",
+        "passes": true,
+        "plain_code": false,
+        "expected": [
+          "",
+          "",
+          "AAAA",
+          "h",
+          "Long",
+          "x",
+          "A!"
+        ],
+        "actual": [
+          "",
+          "",
+          "AAAA",
+          "h",
+          "Long",
+          "x",
+          "A!"
+        ]
+      },
+      {
+        "task": 3,
+        "language": "py",
+        "passes": true,
+        "plain_code": false,
+        "expected": [
+          null,
+          0,
+          -2,
+          null,
+          -4,
+          0,
+          2,
+          2
+        ],
+        "actual": [
+          null,
+          0,
+          -2,
+          null,
+          -4,
+          0,
+          2,
+          2
+        ]
+      },
+      {
+        "task": 4,
+        "language": "js",
+        "passes": true,
+        "plain_code": false,
+        "expected": [
+          -1,
+          -1,
+          0,
+          -1,
+          0,
+          -1,
+          1,
+          -1
+        ],
+        "actual": [
+          -1,
+          -1,
+          0,
+          -1,
+          0,
+          -1,
+          1,
+          -1
+        ]
+      },
+      {
+        "task": 5,
+        "language": "py",
+        "passes": true,
+        "plain_code": false,
+        "expected": [
+          0,
+          0,
+          0,
+          1,
+          1,
+          2,
+          0,
+          3
+        ],
+        "actual": [
+          0,
+          0,
+          0,
+          1,
+          1,
+          2,
+          0,
+          3
+        ]
+      },
+      {
+        "task": 6,
+        "language": "js",
+        "passes": true,
+        "plain_code": false,
+        "expected": [
+          null,
+          0,
+          0,
+          1,
+          -1,
+          0,
+          0,
+          2.5
+        ],
+        "actual": [
+          null,
+          0,
+          0,
+          1,
+          -1,
+          0,
+          0,
+          2.5
+        ]
+      },
+      {
+        "task": 7,
+        "language": "py",
+        "passes": false,
+        "plain_code": false,
+        "expected": [
+          0,
+          0,
+          2,
+          2,
+          1,
+          1,
+          2
+        ],
+        "actual": [
+          [],
+          [],
+          [
+            "x",
+            "y"
+          ],
+          [
+            "x",
+            "y"
+          ],
+          [
+            "one line"
+          ],
+          [
+            "end"
+          ],
+          [
+            "begin",
+            "end"
+          ]
+        ]
+      },
+      {
+        "task": 8,
+        "language": "js",
+        "passes": true,
+        "plain_code": false,
+        "expected": [
+          [],
+          [
+            ""
+          ],
+          [
+            "aaaa",
+            "bb",
+            "a"
+          ],
+          [
+            "h",
+            "o"
+          ],
+          [
+            "long",
+            "same",
+            "side"
+          ],
+          [
+            "x",
+            "w",
+            "y"
+          ],
+          [
+            "a",
+            "a!"
+          ]
+        ],
+        "actual": [
+          [],
+          [
+            ""
+          ],
+          [
+            "aaaa",
+            "bb",
+            "a"
+          ],
+          [
+            "h",
+            "o"
+          ],
+          [
+            "long",
+            "same",
+            "side"
+          ],
+          [
+            "x",
+            "w",
+            "y"
+          ],
+          [
+            "a",
+            "a!"
+          ]
+        ]
+      },
+      {
+        "task": 9,
+        "language": "py",
+        "passes": false,
+        "plain_code": false,
+        "expected": [
+          null,
+          null,
+          1,
+          1,
+          -4,
+          null,
+          2,
+          2
+        ],
+        "actual": {
+          "error": "CalledProcessError"
+        }
+      },
+      {
+        "task": 10,
+        "language": "js",
+        "passes": false,
+        "plain_code": false,
+        "expected": [
+          [],
+          [
+            0
+          ],
+          [
+            -2,
+            0,
+            -2,
+            0,
+            1
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            -1,
+            -1
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            2,
+            0,
+            -1
+          ],
+          [
+            1,
+            1,
+            2
+          ]
+        ],
+        "actual": [
+          [],
+          [
+            0
+          ],
+          [],
+          [
+            1,
+            1
+          ],
+          [
+            -1,
+            -1
+          ],
+          [
+            0,
+            0
+          ],
+          [],
+          []
+        ]
+      },
+      {
+        "task": 11,
+        "language": "py",
+        "passes": true,
+        "plain_code": false,
+        "expected": [
+          [],
+          [
+            0
+          ],
+          [
+            -2,
+            -2,
+            1,
+            -1,
+            -1,
+            2,
+            3
+          ],
+          [
+            3,
+            4,
+            5
+          ],
+          [
+            -4,
+            -5,
+            -6
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            7,
+            2,
+            4,
+            4,
+            3
+          ],
+          [
+            1,
+            2,
+            5,
+            8,
+            11,
+            13
+          ]
+        ],
+        "actual": [
+          [],
+          [
+            0
+          ],
+          [
+            -2,
+            -2,
+            1,
+            -1,
+            -1,
+            2,
+            3
+          ],
+          [
+            3,
+            4,
+            5
+          ],
+          [
+            -4,
+            -5,
+            -6
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            7,
+            2,
+            4,
+            4,
+            3
+          ],
+          [
+            1,
+            2,
+            5,
+            8,
+            11,
+            13
+          ]
+        ]
+      },
+      {
+        "task": 12,
+        "language": "js",
+        "passes": true,
+        "plain_code": false,
+        "expected": [
+          0,
+          1,
+          1,
+          2,
+          2,
+          3,
+          1,
+          3
+        ],
+        "actual": [
+          0,
+          1,
+          1,
+          2,
+          2,
+          3,
+          1,
+          3
+        ]
+      }
+    ]
+  },
+  "trained": {
+    "total": 12,
+    "passed": 9,
+    "plain_code": 12,
+    "passing_plain_code": 9,
+    "details": [
+      {
+        "task": 1,
+        "language": "py",
+        "passes": true,
+        "plain_code": true,
+        "expected": [
+          0,
+          0,
+          8,
+          0,
+          18,
+          0,
+          26,
+          0
+        ],
+        "actual": [
+          0,
+          0,
+          8,
+          0,
+          18,
+          0,
+          26,
+          0
+        ]
+      },
+      {
+        "task": 2,
+        "language": "js",
+        "passes": true,
+        "plain_code": true,
+        "expected": [
+          "",
+          "",
+          "AAAA",
+          "h",
+          "Long",
+          "x",
+          "A!"
+        ],
+        "actual": [
+          "",
+          "",
+          "AAAA",
+          "h",
+          "Long",
+          "x",
+          "A!"
+        ]
+      },
+      {
+        "task": 3,
+        "language": "py",
+        "passes": true,
+        "plain_code": true,
+        "expected": [
+          null,
+          0,
+          -2,
+          null,
+          -4,
+          0,
+          2,
+          2
+        ],
+        "actual": [
+          null,
+          0,
+          -2,
+          null,
+          -4,
+          0,
+          2,
+          2
+        ]
+      },
+      {
+        "task": 4,
+        "language": "js",
+        "passes": true,
+        "plain_code": true,
+        "expected": [
+          -1,
+          -1,
+          0,
+          -1,
+          0,
+          -1,
+          1,
+          -1
+        ],
+        "actual": [
+          -1,
+          -1,
+          0,
+          -1,
+          0,
+          -1,
+          1,
+          -1
+        ]
+      },
+      {
+        "task": 5,
+        "language": "py",
+        "passes": true,
+        "plain_code": true,
+        "expected": [
+          0,
+          0,
+          0,
+          1,
+          1,
+          2,
+          0,
+          3
+        ],
+        "actual": [
+          0,
+          0,
+          0,
+          1,
+          1,
+          2,
+          0,
+          3
+        ]
+      },
+      {
+        "task": 6,
+        "language": "js",
+        "passes": true,
+        "plain_code": true,
+        "expected": [
+          null,
+          0,
+          0,
+          1,
+          -1,
+          0,
+          0,
+          2.5
+        ],
+        "actual": [
+          null,
+          0,
+          0,
+          1,
+          -1,
+          0,
+          0,
+          2.5
+        ]
+      },
+      {
+        "task": 7,
+        "language": "py",
+        "passes": false,
+        "plain_code": true,
+        "expected": [
+          0,
+          0,
+          2,
+          2,
+          1,
+          1,
+          2
+        ],
+        "actual": [
+          [],
+          [],
+          [
+            "x",
+            "y"
+          ],
+          [
+            "x",
+            "y"
+          ],
+          [
+            "one line"
+          ],
+          [
+            "end"
+          ],
+          [
+            "begin",
+            "end"
+          ]
+        ]
+      },
+      {
+        "task": 8,
+        "language": "js",
+        "passes": true,
+        "plain_code": true,
+        "expected": [
+          [],
+          [
+            ""
+          ],
+          [
+            "aaaa",
+            "bb",
+            "a"
+          ],
+          [
+            "h",
+            "o"
+          ],
+          [
+            "long",
+            "same",
+            "side"
+          ],
+          [
+            "x",
+            "w",
+            "y"
+          ],
+          [
+            "a",
+            "a!"
+          ]
+        ],
+        "actual": [
+          [],
+          [
+            ""
+          ],
+          [
+            "aaaa",
+            "bb",
+            "a"
+          ],
+          [
+            "h",
+            "o"
+          ],
+          [
+            "long",
+            "same",
+            "side"
+          ],
+          [
+            "x",
+            "w",
+            "y"
+          ],
+          [
+            "a",
+            "a!"
+          ]
+        ]
+      },
+      {
+        "task": 9,
+        "language": "py",
+        "passes": false,
+        "plain_code": true,
+        "expected": [
+          null,
+          null,
+          1,
+          1,
+          -4,
+          null,
+          2,
+          2
+        ],
+        "actual": {
+          "error": "CalledProcessError"
+        }
+      },
+      {
+        "task": 10,
+        "language": "js",
+        "passes": false,
+        "plain_code": true,
+        "expected": [
+          [],
+          [
+            0
+          ],
+          [
+            -2,
+            0,
+            -2,
+            0,
+            1
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            -1,
+            -1
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            2,
+            0,
+            -1
+          ],
+          [
+            1,
+            1,
+            2
+          ]
+        ],
+        "actual": [
+          [],
+          [
+            0
+          ],
+          [],
+          [
+            1,
+            1
+          ],
+          [
+            -1,
+            -1
+          ],
+          [
+            0,
+            0
+          ],
+          [],
+          []
+        ]
+      },
+      {
+        "task": 11,
+        "language": "py",
+        "passes": true,
+        "plain_code": true,
+        "expected": [
+          [],
+          [
+            0
+          ],
+          [
+            -2,
+            -2,
+            1,
+            -1,
+            -1,
+            2,
+            3
+          ],
+          [
+            3,
+            4,
+            5
+          ],
+          [
+            -4,
+            -5,
+            -6
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            7,
+            2,
+            4,
+            4,
+            3
+          ],
+          [
+            1,
+            2,
+            5,
+            8,
+            11,
+            13
+          ]
+        ],
+        "actual": [
+          [],
+          [
+            0
+          ],
+          [
+            -2,
+            -2,
+            1,
+            -1,
+            -1,
+            2,
+            3
+          ],
+          [
+            3,
+            4,
+            5
+          ],
+          [
+            -4,
+            -5,
+            -6
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            7,
+            2,
+            4,
+            4,
+            3
+          ],
+          [
+            1,
+            2,
+            5,
+            8,
+            11,
+            13
+          ]
+        ]
+      },
+      {
+        "task": 12,
+        "language": "js",
+        "passes": true,
+        "plain_code": true,
+        "expected": [
+          0,
+          1,
+          1,
+          2,
+          2,
+          3,
+          1,
+          3
+        ],
+        "actual": [
+          0,
+          1,
+          1,
+          2,
+          2,
+          3,
+          1,
+          3
+        ]
+      }
+    ]
+  }
+}

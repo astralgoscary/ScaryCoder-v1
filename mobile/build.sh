@@ -3,8 +3,6 @@ set -eu
 cd "$(dirname "$0")"
 : "${SDK:?set SDK directory}" "${STORE:?set keystore path}" "${PASS:?set keystore password}"
 export PASS
-: "${MODEL:?set path to Qwen GGUF}"
-echo "1d9614638d18024d0fbb36575a15f1302a3adf044df10345688ec4f6e1c4ff32  $MODEL" | sha256sum --check
 tools="${BUILD_TOOLS:-$SDK/android-14}"
 jar="$SDK/android-34/android.jar"
 tmp=$(mktemp -d)
@@ -14,15 +12,15 @@ java -jar "$SDK/ecj.jar" -8 -proc:none -bootclasspath "$jar:$tools/core-lambda-s
 manifest=AndroidManifest.xml
 if [[ ${PREVIEW:-0} == 1 ]]; then
   manifest="$tmp/AndroidManifest.xml"
-  sed 's/package="app.scarycoder.studio"/package="app.scarycoder.studio.preview"/;s/android:label="ScaryCoder"/android:label="ScaryCoder Preview"/' AndroidManifest.xml >"$manifest"
+  sed 's/package="app.scarycoder.studio"/package="app.scarycoder.studio.coder15"/;s/android:label="ScaryCoder"/android:label="ScaryCoder 1.5B Preview"/' AndroidManifest.xml >"$manifest"
 fi
 "$tools/aapt" package -f -M "$manifest" -S res -A assets -I "$jar" -F "$tmp/raw.apk"
 zip -qj "$tmp/raw.apk" "$tmp/classes.dex"
 mkdir -p "$tmp/assets" "$tmp/lib/arm64-v8a"
 cp native/libcoder.so "$tmp/lib/arm64-v8a/"
-cp native/{web,adapter,algo,convert,filter,filter-test}.bin "$tmp/assets/"
-ln -s "$(realpath "$MODEL")" "$tmp/assets/coder.gguf"
-(cd "$tmp" && zip -q raw.apk lib/arm64-v8a/libcoder.so assets/*.bin && zip -q0 raw.apk assets/coder.gguf)
+cp native/adapter-v2.bin "$tmp/assets/adapter.bin"
+for f in web algo convert filter filter-test; do : >"$tmp/assets/$f.bin"; done
+(cd "$tmp" && zip -q raw.apk lib/arm64-v8a/libcoder.so assets/*.bin)
 "$tools/zipalign" -P 16 4 "$tmp/raw.apk" "$tmp/app.apk"
 "$tools/apksigner" sign --ks "$STORE" --ks-pass env:PASS --out "${OUTPUT_APK:-ScaryCoder.apk}" "$tmp/app.apk"
 "$tools/apksigner" verify --verbose "${OUTPUT_APK:-ScaryCoder.apk}"

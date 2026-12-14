@@ -5,6 +5,8 @@ import android.os.Bundle;
 import android.net.Uri;
 import android.webkit.*;
 import java.io.*;
+import java.security.MessageDigest;
+import java.util.Locale;
 import java.nio.charset.StandardCharsets;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -15,6 +17,9 @@ public class Main extends Activity {
     static final ExecutorService worker=Executors.newSingleThreadExecutor();
     static final AtomicBoolean busy=new AtomicBoolean();
     static volatile boolean ready;
+    static final long MODEL_BYTES=1117320768L;
+    static final String MODEL_SHA="cc324af070c2ecbfd324a30884d2f951a7ff756aba85cb811a6ec436933bb046";
+    private boolean pickerOpen;
     volatile boolean cancelled;
     WebView web;
     WebMessagePort port;
@@ -50,8 +55,60 @@ public class Main extends Activity {
         try{startActivityForResult(intent,7);}
         catch(Exception e){export=null;send("FILE Нет приложения для сохранения");}
     }
+    private boolean modelImported(){
+        return new File(getFilesDir(),"coder.gguf").length()==MODEL_BYTES;
+    }
+    private void pickModel(){
+        if(pickerOpen)return;
+        Intent intent=new Intent(Intent.ACTION_OPEN_DOCUMENT);
+        intent.addCategory(Intent.CATEGORY_OPENABLE);
+        intent.setType("*/*");
+        try{
+            startActivityForResult(intent,8);
+            pickerOpen=true;
+            send("ERROR Выберите официальный файл Qwen2.5-Coder 1.5B Instruct Q4_K_M (.gguf).");
+        }catch(Exception e){send("ERROR Не удалось открыть выбор файла.");}
+    }
+    private void importModel(Uri uri){
+        if(!busy.compareAndSet(false,true)){send("FILE Приложение занято. Выберите файл позже.");return;}
+        send("FILE Проверяю и копирую модель. Дождитесь сообщения о завершении.");
+        worker.execute(()->{
+            File tmp=new File(getFilesDir(),"coder-import.tmp");
+            try {
+                MessageDigest hash=MessageDigest.getInstance("SHA-256");
+                long written=0;
+                try(InputStream in=getContentResolver().openInputStream(uri);
+                    FileOutputStream out=new FileOutputStream(tmp)){
+                    if(in==null)throw new IOException();
+                    byte[] buffer=new byte[512*1024];
+                    int n;
+                    while((n=in.read(buffer))!=-1){
+                        if(n==0)continue;
+                        written+=n;
+                        if(written>MODEL_BYTES)throw new IllegalArgumentException();
+                        hash.update(buffer,0,n);
+                        out.write(buffer,0,n);
+                    }
+                    out.getFD().sync();
+                }
+                StringBuilder hex=new StringBuilder();
+                for(byte b:hash.digest())hex.append(String.format(Locale.ROOT,"%02x",b&0xff));
+                if(written!=MODEL_BYTES||!MODEL_SHA.equals(hex.toString()))throw new IllegalArgumentException();
+                if(!tmp.renameTo(new File(getFilesDir(),"coder.gguf")))throw new IOException();
+                send("FILE Модель импортирована. Отправьте запрос ещё раз.");
+            }catch(IllegalArgumentException e){
+                send("FILE Это другой или неполный GGUF. Скачайте точный файл Qwen 1.5B Q4_K_M.");
+            }catch(Exception e){send("FILE Не удалось скопировать модель. Проверьте свободное место.");}
+            finally{tmp.delete();busy.set(false);}
+        });
+    }
     protected void onActivityResult(int request,int result,Intent data){
         super.onActivityResult(request,result,data);
+        if(request==8){
+            pickerOpen=false;
+            if(result==RESULT_OK&&data!=null&&data.getData()!=null)importModel(data.getData());
+            return;
+        }
         if(request!=7)return;
         final byte[] bytes=export;
         export=null;
@@ -75,13 +132,15 @@ public class Main extends Activity {
         final int mode=text.startsWith("RUN RAW\n")?1:text.startsWith("RUN TEST\n")?2:0;
         final String prompt=mode==0?text:text.substring(text.indexOf('\n')+1);
         if(prompt.length()>16000){send("ERROR Сократите запрос или отключите передачу открытого кода.");return;}
+        if(busy.get()){send("ERROR Модель занята или импортируется.");return;}
+        if(!ready&&!modelImported()){pickModel();return;}
         if(!busy.compareAndSet(false,true)){send("ERROR Модель занята");return;}
         cancelled=false;
         worker.execute(()->{
             try{
                 if(!ready){
                     System.loadLibrary("coder");
-                    prepare("coder.gguf",491400064L);
+                    if(!modelImported())throw new IOException();
                     prepare("adapter.bin",0);
                     prepare("web.bin",0);
                     prepare("algo.bin",0);

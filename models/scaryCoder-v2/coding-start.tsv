@@ -1,0 +1,30 @@
+def	Language: Python. Напиши функцию is_leap(year), проверяющую високосный год по григорианским правилам.
+function	Language: JavaScript. Напиши функцию clamp(x, min, max), ограничивающую число диапазоном.
+def	Language: Python. Напиши функцию word_counts(text): разбей строку по пробелам и посчитай частоты слов без учёта регистра.
+function	Language: JavaScript. Напиши функцию partitionEven(xs), которая возвращает два массива, сначала чётные, затем нечётные, с сохранением порядка.
+def	Language: Python. Исправь ошибку: def average(xs): return sum(xs)/len(xs). Для пустого списка верни None. Верни только исправленный код.
+function	Language: JavaScript. Исправь функцию function take(xs, n){return xs.slice(0,n+1)}: результат должен содержать не больше n элементов.
+def	Language: Python. Реализуй индекс первого вхождения элемента x в xs, при отсутствии верни -1. Имя функции index_of.
+function	Language: JavaScript. Реализуй функцию groupByLength(xs), возвращающую объект, где ключ — длина строки, а значение — массив строк этой длины.
+def	Language: Python. Напиши функцию, которая объединяет два уже отсортированных списка с сохранением повторов.
+function	Language: JavaScript. Реализуй функцию product(xs), возвращающую произведение чисел массива; для пустого массива верни 1.
+def	Language: Python. Напиши функцию is_palindrome(text), игнорирующую регистр, пробельные знаки и пунктуацию.
+function	Language: JavaScript. Напиши функцию normalizeSpaces(s), заменяющую серии пробельных символов одним пробелом и удаляющую пробелы с краёв.
+def	Language: Python. Напиши функцию, удаляющую из словаря элементы со значением None, не мутируя исходный словарь.
+function	Language: JavaScript. Исправь function above(xs,t){return xs.filter(x=>x>=t)} так, чтобы отбор был строго больше порога.
+def	Language: Python. Напиши функцию тестирования add(a,b), имя test_add. Используй assert, проверь ноль и отрицательные числа.
+function	Language: JavaScript. Напиши тестовую функцию testReverse(reverse), которая выбрасывает Error, если разворот пустой строки или строки abc реализован неправильно.
+def	Language: Python. Напиши функцию compress(xs) для кодирования серий: [1,1,2] превращается в [(1,2),(2,1)].
+function	Language: JavaScript. Напиши функцию unique(xs), которая сохраняет первые вхождения чисел.
+def	Language: Python. Реализуй функцию chunk(xs, size), возвращающую список групп заданного размера и последнюю неполную группу.
+function	Language: JavaScript. Сделай функцию flattenOnce(xss), объединяющую вложенные массивы на один уровень.
+def	Language: Python. Исправь функцию подсчёта слов так, чтобы несколько соседних пробелов не создавали пустых слов.
+function	Language: JavaScript. Напиши функцию sumByKey(rows,key), складывающую числовые свойства объектов. Отсутствующее поле считать нулём.
+def	Language: Python. Напиши функцию transpose(matrix) для транспонирования прямоугольной матрицы; для пустой матрицы верни пустой список.
+function	Language: JavaScript. Реализуй функцию rotateLeft(xs), перемещающую первый элемент непустого массива в конец без изменения исходного массива.
+def	Language: Python. Напиши функцию argmax(xs), возвращающую первый индекс максимума или -1 для пустого списка.
+function	Language: JavaScript. Напиши функцию inclusiveRange(a,b), возвращающую последовательность целых от a до b включительно, если a<=b.
+def	Language: Python. Напиши функцию count_chars(text), возвращающую словарь частот символов строки.
+function	Language: JavaScript. Напиши функцию zipShortest(a,b), создающую пары элементов до длины более короткого массива.
+def	Language: Python. Напиши тестовую функцию test_abs_fn(fn) на assert. Проверь -5, 0 и 5.
+function	Language: JavaScript. Напиши тестовую функцию testSum(sum), которая выбрасывает ошибку при неверном результате для [], [2] и [2,-3,5].
