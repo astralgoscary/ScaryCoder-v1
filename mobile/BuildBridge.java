@@ -39,14 +39,18 @@ final class BuildBridge {
             return out.toByteArray();
         }
     }
-    Result build(String language,String source)throws Exception{
-        boolean java="Java".equals(language);
-        if(!java&&!"C++".equals(language))throw new Failure("Для сборки выберите Java или C++.");
+    Result build(String language,String source,String requested)throws Exception{
+        final String target=requested.isEmpty()?("Java".equals(language)?"jar":"Python".equals(language)?"pyz":"exe"):requested;
+        final boolean jar="Java".equals(language)&&"jar".equals(target);
+        final boolean pyz="Python".equals(language)&&"pyz".equals(target);
+        final boolean exe="C++".equals(language)&&"exe".equals(target);
+        final boolean elf="C++".equals(language)&&("elf".equals(target)||"linux-arm64".equals(target)||"android-arm64".equals(target)||"android-armv7".equals(target));
+        if(!jar&&!pyz&&!exe&&!elf)throw new Failure("Формат не подходит для выбранного языка.");
         String token=settings().getString("token","");
         if(token.isEmpty())throw new Failure("Введите токен локального сборщика.");
         if(source.trim().isEmpty()||source.getBytes(StandardCharsets.UTF_8).length>SOURCE_LIMIT)
             throw new Failure("Нужен один непустой файл размером до 96 КиБ.");
-        byte[] body=new JSONObject().put("language",language).put("source",source).toString().getBytes(StandardCharsets.UTF_8);
+        byte[] body=new JSONObject().put("language",language).put("source",source).put("target",target).toString().getBytes(StandardCharsets.UTF_8);
         HttpURLConnection conn=(HttpURLConnection)new URL(SERVER).openConnection(Proxy.NO_PROXY);
         try{
             conn.setInstanceFollowRedirects(false);conn.setRequestMethod("POST");conn.setDoOutput(true);
@@ -65,11 +69,20 @@ final class BuildBridge {
             long declared=conn.getContentLengthLong();
             if(declared>FILE_LIMIT)throw new Failure("Файл сборки больше 16 МиБ.");
             byte[] bytes=read(conn.getInputStream(),FILE_LIMIT);
-            if(bytes.length<4||(declared>=0&&declared!=bytes.length)||(java?
-               (bytes[0]!='P'||bytes[1]!='K'||bytes[2]!=3||bytes[3]!=4):
-               (bytes[0]!='M'||bytes[1]!='Z')))
-                throw new Failure("Сборщик не вернул ожидаемый файл.");
-            return new Result(bytes,java?"ScaryProject.jar":"ScaryProject.exe",java?"application/java-archive":"application/octet-stream");
+            int start=0;
+            if(pyz&&bytes.length>4&&bytes[0]=='#'&&bytes[1]=='!'){
+                while(start<Math.min(160,bytes.length)&&bytes[start]!='\n')start++;
+                start++;
+            }
+            boolean zip=bytes.length>=start+4&&bytes[start]=='P'&&bytes[start+1]=='K'&&bytes[start+2]==3&&bytes[start+3]==4;
+            int elfClass="android-armv7".equals(target)?1:2;
+            int machine="elf".equals(target)?62:"android-armv7".equals(target)?40:183;
+            boolean elfOk=bytes.length>=20&&bytes[0]==127&&bytes[1]=='E'&&bytes[2]=='L'&&bytes[3]=='F'&&
+                bytes[4]==elfClass&&bytes[5]==1&&((bytes[18]&255)|((bytes[19]&255)<<8))==machine;
+            boolean expected=(jar||pyz)?zip:exe?bytes.length>=2&&bytes[0]=='M'&&bytes[1]=='Z':elfOk;
+            if(!expected||declared>=0&&declared!=bytes.length)throw new Failure("Сборщик не вернул ожидаемый файл.");
+            String filename=elf&&!"elf".equals(target)?"ScaryProject-"+target+".elf":"ScaryProject."+target;
+            return new Result(bytes,filename,jar?"application/java-archive":pyz?"application/zip":elf?"application/x-elf":"application/octet-stream");
         }catch(ConnectException e){throw new Failure("Локальный сборщик недоступен. Запустите его и проверьте adb reverse.");}
         catch(SocketTimeoutException e){throw new Failure("Сборщик не ответил вовремя.");}
         finally{conn.disconnect();}

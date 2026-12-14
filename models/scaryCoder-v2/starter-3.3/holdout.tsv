@@ -1,0 +1,33 @@
+python-cli	Напиши утилиту Python для терминала с флагом --name
+python-cli	Нужен питоновский CLI без интерфейса
+python-cli	Create a Python command line app with argparse
+python-cli	Пакетная консольная программа на Python
+python-http	Нужен локальный HTTP JSON endpoint на Python
+python-http	Создай REST сервер Python, только на 127.0.0.1
+python-http	Host a small HTTP API in Python
+python-http	Python backend с GET и JSON
+web-static	Сделай статическую HTML/CSS панель для браузера
+web-static	Нужна веб-страница на чистом JavaScript
+web-static	Create a static landing page with HTML
+web-static	Калькулятор как браузерная страница без бэкенда
+java-swing	Нужно JFrame окно и кнопка, Java Swing
+java-swing	Сделай настольный GUI редактор Java Swing
+java-swing	A Java desktop form with Swing components
+java-swing	Приложение Java на ПК с интерфейсом Swing
+cpp-cli	Шаблон C++ консольного приложения с CMake
+cpp-cli	Напиши standalone C++ CLI
+cpp-cli	Create a CMake console project in C++
+cpp-cli	C++ утилита терминала на стандартной библиотеке
+android-java	Нужен Android-калькулятор Java Activity
+android-java	Шаблон AndroidManifest для проекта Java Gradle
+android-java	An Android Java app with one Activity
+android-java	Создай проект Android Studio на Java
+sqlite-python	Сделай заметки Python с SQLite CRUD
+sqlite-python	Python sqlite3 программа для локального учёта
+sqlite-python	Create a Python app with SQLite storage
+sqlite-python	База SQLite для программы Python без сервера
+other	Дай исходник Paper plugin
+other	Проверь стиль существующего MainActivity
+other	Любое приложение, платформу не выбрал
+other	Review the C++ program, do not create a project
+other	Почини запрос SQL, не меняя проект

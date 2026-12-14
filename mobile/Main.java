@@ -2,19 +2,12 @@ package app.scarycoder.studio;
 import android.app.Activity;
 import android.content.Intent;
 import android.os.Bundle;
-import android.os.SystemClock;
 import android.net.Uri;
 import android.util.Base64;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import android.webkit.*;
 import java.io.*;
-import java.net.URL;
-import java.nio.file.Files;
-import java.nio.file.StandardCopyOption;
-import java.security.MessageDigest;
-import javax.net.ssl.HttpsURLConnection;
-import java.util.Locale;
 import java.nio.charset.StandardCharsets;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -29,15 +22,12 @@ public class Main extends Activity {
     static final AtomicBoolean building=new AtomicBoolean();
     static final AtomicBoolean busy=new AtomicBoolean();
     static volatile boolean ready;
-    static final long MODEL_BYTES=1117320768L;
-    static final String MODEL_SHA="cc324af070c2ecbfd324a30884d2f951a7ff756aba85cb811a6ec436933bb046";
-    static final String MODEL_URL="https://huggingface.co/Qwen/Qwen2.5-Coder-1.5B-Instruct-GGUF/resolve/f86cb2c1fa58255f8052cc32aeede1b7482d4361/qwen2.5-coder-1.5b-instruct-q4_k_m.gguf";
-    private static final long SPACE_MARGIN=64L*1024*1024;
     volatile boolean cancelled;
     WebView web;
     WebMessagePort port;
     WorkspaceFiles workspace;
     BuildBridge buildBridge;
+    private String selectedModel=ModelStore.CODER_15;
     private native byte[] infer(String dir,byte[] input,int mode);
     private static native void resetCancel();
     private static native void cancel();
@@ -54,17 +44,6 @@ public class Main extends Activity {
         try{state.put("label",workspace.label());state.put("status",status);}catch(Exception ignored){}
         send("WORKSPACE "+state.toString());
     }
-    private void prepare(String asset,long length)throws IOException{
-        File file=new File(getFilesDir(),asset);
-        if(length>0 && file.length()==length)return;
-        File tmp=new File(getFilesDir(),asset+".tmp");
-        try(InputStream in=getAssets().open(asset); FileOutputStream out=new FileOutputStream(tmp)){
-            byte[] buffer=new byte[256*1024];
-            int n;
-            while((n=in.read(buffer))!=-1)out.write(buffer,0,n);
-        }
-        if((length>0&&tmp.length()!=length)||!tmp.renameTo(file))throw new IOException();
-    }
     private byte[] export;
     private void saveAs(String text){
         int pos=text.indexOf('\n');
@@ -77,110 +56,6 @@ public class Main extends Activity {
         intent.putExtra(Intent.EXTRA_TITLE,name);
         try{startActivityForResult(intent,7);}
         catch(Exception e){export=null;send("FILE Нет приложения для сохранения");}
-    }
-    private boolean modelImported(){
-        return new File(getFilesDir(),"coder.gguf").length()==MODEL_BYTES;
-    }
-    private static final class ModelSetupException extends IOException {
-        private static final long serialVersionUID=1L;
-        ModelSetupException(String message){super(message);}
-    }
-    private static void requireDownloadHost(URL url)throws IOException{
-        String host=url.getHost().toLowerCase(Locale.ROOT);
-        if(!"https".equalsIgnoreCase(url.getProtocol())||
-           (url.getPort()!=-1&&url.getPort()!=443)||url.getUserInfo()!=null||
-           !(host.equals("huggingface.co")||host.endsWith(".huggingface.co")||host.endsWith(".hf.co"))){
-            throw new ModelSetupException("Источник модели перенаправил загрузку на неподдерживаемый адрес.");
-        }
-    }
-    private void checkCancelled()throws InterruptedIOException{
-        if(cancelled)throw new InterruptedIOException();
-    }
-    private HttpsURLConnection openModelConnection()throws IOException{
-        URL url=new URL(MODEL_URL);
-        for(int redirects=0;redirects<8;redirects++){
-            checkCancelled();
-            requireDownloadHost(url);
-            HttpsURLConnection connection=(HttpsURLConnection)url.openConnection();
-            boolean keep=false;
-            try{
-                connection.setInstanceFollowRedirects(false);
-                connection.setConnectTimeout(15000);
-                connection.setReadTimeout(15000);
-                connection.setUseCaches(false);
-                connection.setRequestProperty("Accept-Encoding","identity");
-                int status=connection.getResponseCode();
-                if(status==200){
-                    keep=true;
-                    return connection;
-                }
-                if(status!=301&&status!=302&&status!=303&&status!=307&&status!=308){
-                    throw new IOException("Model HTTP "+status);
-                }
-                String location=connection.getHeaderField("Location");
-                if(location==null||location.isEmpty())throw new IOException("Missing redirect");
-                url=new URL(url,location);
-            }finally{
-                if(!keep)connection.disconnect();
-            }
-        }
-        throw new IOException("Too many redirects");
-    }
-    private void downloadModel()throws Exception{
-        if(modelImported())return;
-        File dir=getFilesDir();
-        File out=new File(dir,"coder.gguf");
-        File tmp=new File(dir,"coder-download.tmp");
-        if(tmp.exists()&&!tmp.delete()){
-            throw new ModelSetupException("Не удалось очистить временный файл модели.");
-        }
-        if(dir.getUsableSpace()<MODEL_BYTES+SPACE_MARGIN){
-            throw new ModelSetupException("Недостаточно места: для модели нужно около 1,2 ГБ свободного пространства.");
-        }
-        send("STATUS Загружаю модель: 1,1 ГБ. Лучше использовать Wi-Fi.");
-        HttpsURLConnection connection=null;
-        try{
-            connection=openModelConnection();
-            long length=connection.getContentLengthLong();
-            if(length>=0&&length!=MODEL_BYTES){
-                throw new ModelSetupException("Размер файла от источника не совпал. Модель не установлена.");
-            }
-            MessageDigest hash=MessageDigest.getInstance("SHA-256");
-            long written=0,lastUpdate=SystemClock.elapsedRealtime();
-            try(InputStream in=connection.getInputStream();FileOutputStream dest=new FileOutputStream(tmp)){
-                byte[] buffer=new byte[512*1024];
-                for(;;){
-                    checkCancelled();
-                    int n=in.read(buffer);
-                    if(n<0)break;
-                    if(n==0)continue;
-                    written+=n;
-                    if(written>MODEL_BYTES){
-                        throw new ModelSetupException("Получен файл неожиданного размера. Модель не установлена.");
-                    }
-                    hash.update(buffer,0,n);
-                    dest.write(buffer,0,n);
-                    long now=SystemClock.elapsedRealtime();
-                    if(now-lastUpdate>=800){
-                        send("STATUS Загружаю модель: "+(written*100/MODEL_BYTES)+"%");
-                        lastUpdate=now;
-                    }
-                }
-                checkCancelled();
-                dest.getFD().sync();
-            }
-            send("STATUS Проверяю контрольную сумму модели…");
-            StringBuilder hex=new StringBuilder();
-            for(byte b:hash.digest())hex.append(String.format(Locale.ROOT,"%02x",b&0xff));
-            if(written!=MODEL_BYTES||!MODEL_SHA.equals(hex.toString())){
-                throw new ModelSetupException("Файл неполный или не прошёл проверку SHA-256. Повторите загрузку.");
-            }
-            checkCancelled();
-            Files.move(tmp.toPath(),out.toPath(),StandardCopyOption.ATOMIC_MOVE,StandardCopyOption.REPLACE_EXISTING);
-        }finally{
-            if(connection!=null)connection.disconnect();
-            if(tmp.exists())tmp.delete();
-        }
     }
     protected void onActivityResult(int request,int result,Intent data){
         super.onActivityResult(request,result,data);
@@ -216,6 +91,23 @@ public class Main extends Activity {
         });
     }
     private void request(String text){
+        if(text.equals("MODEL STATE")){send("MODEL STATE "+selectedModel);return;}
+        if(text.startsWith("MODEL SET ")){
+            String id=text.substring(10);
+            if(busy.get()||(!ModelStore.CODE_ONE.equals(id)&&!ModelStore.CODER_15.equals(id)&&!ModelStore.CODER_7.equals(id))){
+                send("MODEL STATE "+selectedModel);
+                if(busy.get())send("FILE Модель можно сменить после завершения запроса.");
+                return;
+            }
+            selectedModel=id;
+            getSharedPreferences("scary-model",MODE_PRIVATE).edit().putString("id",id).apply();
+            send("MODEL STATE "+selectedModel);return;
+        }
+        if(text.equals("TG OPEN")){
+            try{startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse("https://t.me/Scary_vpnn")));}
+            catch(Exception e){send("FILE Не удалось открыть Telegram.");}
+            return;
+        }
         if(text.equals("BUILD STATE")){send("BUILD CONFIG "+(buildBridge.configured()?"1":"0"));return;}
         if(text.startsWith("BUILD TOKEN ")){
             boolean ok=buildBridge.setToken(text.substring(12).trim());
@@ -230,7 +122,7 @@ public class Main extends Activity {
                 try{
                     JSONObject json=new JSONObject(text.substring(14));
                     send("BUILD STATUS Компилирую на локальном сборщике…");
-                    saveBuilt(buildBridge.build(json.getString("language"),json.getString("source")));
+                    saveBuilt(buildBridge.build(json.getString("language"),json.getString("source"),json.optString("target","")));
                 }catch(BuildBridge.Failure e){send((e.diagnostic?"BUILD DIAGNOSTIC ":"BUILD STATUS ")+e.getMessage());}
                 catch(Exception e){send("BUILD STATUS Не удалось получить файл сборки.");}
                 finally{building.set(false);}
@@ -281,34 +173,24 @@ public class Main extends Activity {
         if(busy.get()){send("ERROR Модель занята или импортируется.");return;}
         if(!busy.compareAndSet(false,true)){send("ERROR Модель занята");return;}
         cancelled=false;
+        final String requestedModel=selectedModel;
         worker.execute(()->{
             try{
-                if(!ready){
-                    if(!modelImported()){
-                        try{downloadModel();}
-                        catch(ModelSetupException e){
-                            send(cancelled?"ERROR Загрузка модели отменена":"ERROR "+e.getMessage());
-                            return;
-                        }catch(Exception e){
-                            send(cancelled?"ERROR Загрузка модели отменена":"ERROR Не удалось загрузить модель. Проверьте интернет и свободное место, затем отправьте запрос снова.");
-                            return;
-                        }
-                    }
-                    if(cancelled){send("ERROR Генерация остановлена");return;}
-                    System.loadLibrary("coder");
-                    prepare("adapter.bin",0);
-                    prepare("web.bin",0);
-                    prepare("algo.bin",0);
-                    prepare("filter.bin",0);
-                    prepare("filter-test.bin",0);
-                    prepare("build-adapter.bin",0);
-                    prepare("minecraft-adapter.bin",0);
-                    prepare("convert.bin",0);
-                    ready=true;
+                final File modelDirectory;
+                try{
+                    modelDirectory=ModelStore.prepare(this,requestedModel,s->send("STATUS "+s),()->cancelled);
+                }catch(ModelStore.ModelSetupException e){
+                    send(cancelled?"ERROR Загрузка модели отменена":"ERROR "+e.getMessage());
+                    return;
+                }catch(Exception e){
+                    send(cancelled?"ERROR Загрузка модели отменена":"ERROR Не удалось подготовить модель. Проверьте интернет и свободное место, затем отправьте запрос снова.");
+                    return;
                 }
+                if(cancelled){send("ERROR Генерация остановлена");return;}
+                if(!ready){System.loadLibrary("coder");ready=true;}
                 resetCancel();
                 if(!cancelled)send("STATUS Создаю код на устройстве…");
-                String result=cancelled?"":new String(infer(getFilesDir().getAbsolutePath(),
+                String result=cancelled?"":new String(infer(modelDirectory.getAbsolutePath(),
                     prompt.getBytes(StandardCharsets.UTF_8),mode),StandardCharsets.UTF_8);
                 send(cancelled?"ERROR Генерация остановлена":result.startsWith("ERROR ")?result:(mode==3?"REVIEW ":"CODE ")+result);
             }catch(Throwable e){
@@ -324,6 +206,8 @@ public class Main extends Activity {
         super.onCreate(state);
         workspace=new WorkspaceFiles(this);
         buildBridge=new BuildBridge(this);
+        String savedModel=getSharedPreferences("scary-model",MODE_PRIVATE).getString("id",ModelStore.CODER_15);
+        if(ModelStore.CODE_ONE.equals(savedModel)||ModelStore.CODER_7.equals(savedModel))selectedModel=savedModel;
         web=new WebView(this);
         web.setBackgroundColor(0xfff7f8ef);
         getWindow().setStatusBarColor(0xfff7f8ef);
@@ -363,6 +247,12 @@ public class Main extends Activity {
                     case "minecraft-projects.js":type="application/javascript";break;
                     case "code-intent-weights.js":type="application/javascript";break;
                     case "code-intent.js":type="application/javascript";break;
+                    case "build-target-weights.js":type="application/javascript";break;
+                    case "build-target.js":type="application/javascript";break;
+                    case "chat-history.js":type="application/javascript";break;
+                    case "software-starters.js":type="application/javascript";break;
+                    case "starter-weights.js":type="application/javascript";break;
+                    case "starter-plan.js":type="application/javascript";break;
                     case "minecraft-plan-weights.js":type="application/javascript";break;
                     case "minecraft-planner.js":type="application/javascript";break;
                     case "idea.css":type="text/css";break;

@@ -1,0 +1,207 @@
+{
+  "size": 33,
+  "raw": 30,
+  "accepted": 26,
+  "correct": 26,
+  "wrong": 0,
+  "results": [
+    {
+      "kind": "python-cli",
+      "predicted": "python-cli",
+      "recommended": "python-cli",
+      "text": "Напиши утилиту Python для терминала с флагом --name"
+    },
+    {
+      "kind": "python-cli",
+      "predicted": "web-static",
+      "recommended": null,
+      "text": "Нужен питоновский CLI без интерфейса"
+    },
+    {
+      "kind": "python-cli",
+      "predicted": "python-cli",
+      "recommended": "python-cli",
+      "text": "Create a Python command line app with argparse"
+    },
+    {
+      "kind": "python-cli",
+      "predicted": "python-cli",
+      "recommended": "python-cli",
+      "text": "Пакетная консольная программа на Python"
+    },
+    {
+      "kind": "python-http",
+      "predicted": "python-http",
+      "recommended": "python-http",
+      "text": "Нужен локальный HTTP JSON endpoint на Python"
+    },
+    {
+      "kind": "python-http",
+      "predicted": "python-http",
+      "recommended": "python-http",
+      "text": "Создай REST сервер Python, только на 127.0.0.1"
+    },
+    {
+      "kind": "python-http",
+      "predicted": "python-http",
+      "recommended": "python-http",
+      "text": "Host a small HTTP API in Python"
+    },
+    {
+      "kind": "python-http",
+      "predicted": "python-http",
+      "recommended": "python-http",
+      "text": "Python backend с GET и JSON"
+    },
+    {
+      "kind": "web-static",
+      "predicted": "web-static",
+      "recommended": "web-static",
+      "text": "Сделай статическую HTML/CSS панель для браузера"
+    },
+    {
+      "kind": "web-static",
+      "predicted": "web-static",
+      "recommended": null,
+      "text": "Нужна веб-страница на чистом JavaScript"
+    },
+    {
+      "kind": "web-static",
+      "predicted": "web-static",
+      "recommended": "web-static",
+      "text": "Create a static landing page with HTML"
+    },
+    {
+      "kind": "web-static",
+      "predicted": "web-static",
+      "recommended": "web-static",
+      "text": "Калькулятор как браузерная страница без бэкенда"
+    },
+    {
+      "kind": "java-swing",
+      "predicted": "java-swing",
+      "recommended": "java-swing",
+      "text": "Нужно JFrame окно и кнопка, Java Swing"
+    },
+    {
+      "kind": "java-swing",
+      "predicted": "java-swing",
+      "recommended": "java-swing",
+      "text": "Сделай настольный GUI редактор Java Swing"
+    },
+    {
+      "kind": "java-swing",
+      "predicted": "java-swing",
+      "recommended": "java-swing",
+      "text": "A Java desktop form with Swing components"
+    },
+    {
+      "kind": "java-swing",
+      "predicted": "java-swing",
+      "recommended": "java-swing",
+      "text": "Приложение Java на ПК с интерфейсом Swing"
+    },
+    {
+      "kind": "cpp-cli",
+      "predicted": "cpp-cli",
+      "recommended": "cpp-cli",
+      "text": "Шаблон C++ консольного приложения с CMake"
+    },
+    {
+      "kind": "cpp-cli",
+      "predicted": "cpp-cli",
+      "recommended": "cpp-cli",
+      "text": "Напиши standalone C++ CLI"
+    },
+    {
+      "kind": "cpp-cli",
+      "predicted": "cpp-cli",
+      "recommended": "cpp-cli",
+      "text": "Create a CMake console project in C++"
+    },
+    {
+      "kind": "cpp-cli",
+      "predicted": "cpp-cli",
+      "recommended": "cpp-cli",
+      "text": "C++ утилита терминала на стандартной библиотеке"
+    },
+    {
+      "kind": "android-java",
+      "predicted": "android-java",
+      "recommended": "android-java",
+      "text": "Нужен Android-калькулятор Java Activity"
+    },
+    {
+      "kind": "android-java",
+      "predicted": "android-java",
+      "recommended": "android-java",
+      "text": "Шаблон AndroidManifest для проекта Java Gradle"
+    },
+    {
+      "kind": "android-java",
+      "predicted": "android-java",
+      "recommended": "android-java",
+      "text": "An Android Java app with one Activity"
+    },
+    {
+      "kind": "android-java",
+      "predicted": "android-java",
+      "recommended": "android-java",
+      "text": "Создай проект Android Studio на Java"
+    },
+    {
+      "kind": "sqlite-python",
+      "predicted": "sqlite-python",
+      "recommended": "sqlite-python",
+      "text": "Сделай заметки Python с SQLite CRUD"
+    },
+    {
+      "kind": "sqlite-python",
+      "predicted": "sqlite-python",
+      "recommended": "sqlite-python",
+      "text": "Python sqlite3 программа для локального учёта"
+    },
+    {
+      "kind": "sqlite-python",
+      "predicted": "sqlite-python",
+      "recommended": "sqlite-python",
+      "text": "Create a Python app with SQLite storage"
+    },
+    {
+      "kind": "sqlite-python",
+      "predicted": "sqlite-python",
+      "recommended": "sqlite-python",
+      "text": "База SQLite для программы Python без сервера"
+    },
+    {
+      "kind": "other",
+      "predicted": "other",
+      "recommended": null,
+      "text": "Дай исходник Paper plugin"
+    },
+    {
+      "kind": "other",
+      "predicted": "other",
+      "recommended": null,
+      "text": "Проверь стиль существующего MainActivity"
+    },
+    {
+      "kind": "other",
+      "predicted": "other",
+      "recommended": null,
+      "text": "Любое приложение, платформу не выбрал"
+    },
+    {
+      "kind": "other",
+      "predicted": "cpp-cli",
+      "recommended": null,
+      "text": "Review the C++ program, do not create a project"
+    },
+    {
+      "kind": "other",
+      "predicted": "sqlite-python",
+      "recommended": null,
+      "text": "Почини запрос SQL, не меняя проект"
+    }
+  ]
+}

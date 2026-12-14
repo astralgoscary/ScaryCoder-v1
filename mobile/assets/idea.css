@@ -33,3 +33,13 @@ article button.active{background:var(--idea-lime);color:#172109}
 #buildStatus{background:#0d1117;color:#dce4ed;padding:8px;white-space:pre-wrap;overflow-wrap:anywhere;max-height:25vh;overflow:auto}
 #intentMode{background:#10161e;color:var(--idea-ink);border:1px solid var(--idea-edge);border-radius:6px;padding:5px}
 #intentStatus{display:block;color:var(--idea-muted);min-height:1em;font-size:.73rem}
+#modelShelf,#diffPanel{margin:12px 0;padding:13px;background:var(--idea-panel);border:1px solid var(--idea-edge);border-radius:9px}
+#modelShelf p,#modelShelf li,#diffSummary{font-size:.86rem;color:var(--idea-muted);line-height:1.45}
+#modelShelf ol{padding-left:22px}
+#modelSelect,#chatHistory{width:100%;max-width:100%;padding:7px;background:#11171e;color:var(--idea-ink);border:1px solid var(--idea-edge);border-radius:7px}
+#libraryLinks{gap:8px;flex-wrap:wrap;margin:8px 0}
+#telegramLink{color:var(--idea-lime);font-size:.85rem}
+#modelOpen,#modelClose,#chatExport,#earlierMessages,#compareVersion,#restoreVersion{color:var(--idea-ink);background:#252d37;border:1px solid var(--idea-edge);border-radius:7px}
+#diffText{white-space:pre-wrap;overflow-wrap:anywhere;max-height:30vh;overflow:auto}
+#softwareBox{margin:8px 0;padding:10px;border:1px solid var(--line,#414655);border-radius:12px}
+#softwareNote{margin:6px 0 0;font-size:.85rem;line-height:1.35}

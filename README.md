@@ -16,3 +16,11 @@
 [Эксперимент обучения запускаемых программ](models/scaryCoder-v2/build-2.8): оба профиля скомпилировали 8/8, правильный вывод на 6/8. Компилятор и приложение не запускают код автоматически.
 
 APK использует ту же подпись и идентификатор Preview 1.5B, что и версия 2.7. Веса после первой проверенной загрузки работают офлайн. Физический Android и реальный USB-мост этой сборкой не тестировались.
+
+## ScaryCoder 3.3
+
+[Android ARM64 APK](previews/ScaryCoder-3.3-Idea.apk) (preview signature; Android 8 or newer). The catalog offers local 0.5B, 1.5B and optional official Qwen2.5-Coder 7B Instruct Q2_K downloads. The optional 7B requires a 3.02 GB download and tested simple inference on Linux only. No 7B weights are in the APK. Chat history and workspace exports remain local.
+
+Seven starting projects: Python CLI/HTTP/SQLite, static web, Java Swing, C++/CMake and Android Java. Starter routing was trained separately (114 synthetic training requests; 26 correct suggestions and 7 abstentions out of 33 held-out requests). Base model weights were not updated.
+
+The [optional builder companion](compiler/) supports Java JAR, Python PYZ and C++ Windows x64/Linux x64/Linux ARM64/Android ARM64/Android ARMv7. Android compiler outputs are console ELF binaries (API 26+), not APKs. Full Android app template builds use Android SDK/Gradle on a computer. All seven companion targets passed authenticated HTTP build tests; generated artifacts were not executed on target devices.

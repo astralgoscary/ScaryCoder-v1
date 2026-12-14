@@ -1,0 +1,8 @@
+{
+  "ok": true,
+  "model": "Qwen2.5-Coder-7B-Instruct Q2_K",
+  "backend": "llama.cpp b5046",
+  "scope": "one known Python sample; raw inference, host Linux",
+  "seconds": 20.64,
+  "max_rss_kib": 3170772
+}

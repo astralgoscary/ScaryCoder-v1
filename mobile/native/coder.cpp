@@ -8,6 +8,8 @@
 #include <string>
 #include <stdexcept>
 #include <functional>
+#include <memory>
+#include <mutex>
 using namespace std;
 static atomic<bool> stopped{false};
 struct Engine {
@@ -18,24 +20,39 @@ struct Engine {
  struct Row{int id;vector<float> w;};
  vector<Row> adapter,web,algo,units,filter,filterTest,noAdapter,buildAdapter,minecraftAdapter;
  Engine(const string& path,const string& weights){
-  llama_backend_init();
-  auto mp=llama_model_default_params();
-  model=llama_model_load_from_file(path.c_str(),mp);
-  if(!model)throw runtime_error("Ошибка загрузки модели");
-  vocab=llama_model_get_vocab(model);dim=llama_model_n_embd(model);n=llama_vocab_n_tokens(vocab);
-  auto cp=llama_context_default_params();
-  cp.n_ctx=2048;cp.n_batch=256;cp.n_ubatch=256;
-  cp.pooling_type=LLAMA_POOLING_TYPE_NONE;cp.n_threads=cp.n_threads_batch=2;
-  ctx=llama_init_from_model(model,cp);
-  if(!ctx)throw runtime_error("Недостаточно памяти для модели");
-  load(weights,adapter);
-  if(!weights.empty())load(weights.substr(0,weights.find_last_of('/')+1)+"convert.bin",units);
-  if(!weights.empty())load(weights.substr(0,weights.find_last_of('/')+1)+"algo.bin",algo);
-  if(!weights.empty())load(weights.substr(0,weights.find_last_of('/')+1)+"filter.bin",filter);
-  if(!weights.empty())load(weights.substr(0,weights.find_last_of('/')+1)+"web.bin",web);
-  if(!weights.empty())load(weights.substr(0,weights.find_last_of('/')+1)+"filter-test.bin",filterTest);
-  if(!weights.empty())load(weights.substr(0,weights.find_last_of('/')+1)+"build-adapter.bin",buildAdapter);
-  if(!weights.empty())load(weights.substr(0,weights.find_last_of('/')+1)+"minecraft-adapter.bin",minecraftAdapter);
+  static once_flag backendInitialized;
+  call_once(backendInitialized,[]{llama_backend_init();});
+  try{
+   auto mp=llama_model_default_params();
+   model=llama_model_load_from_file(path.c_str(),mp);
+   if(!model)throw runtime_error("Ошибка загрузки модели");
+   vocab=llama_model_get_vocab(model);dim=llama_model_n_embd(model);n=llama_vocab_n_tokens(vocab);
+   auto cp=llama_context_default_params();
+   cp.n_ctx=2048;cp.n_batch=256;cp.n_ubatch=256;
+   cp.pooling_type=LLAMA_POOLING_TYPE_NONE;cp.n_threads=cp.n_threads_batch=2;
+   ctx=llama_init_from_model(model,cp);
+   if(!ctx)throw runtime_error("Недостаточно памяти для модели");
+   load(weights,adapter);
+   if(!weights.empty()){
+    const auto base=weights.substr(0,weights.find_last_of('/')+1);
+    load(base+"convert.bin",units);
+    load(base+"algo.bin",algo);
+    load(base+"filter.bin",filter);
+    load(base+"web.bin",web);
+    load(base+"filter-test.bin",filterTest);
+    load(base+"build-adapter.bin",buildAdapter);
+    load(base+"minecraft-adapter.bin",minecraftAdapter);
+   }
+  }catch(...){
+   release();
+   throw;
+  }
+ }
+ Engine(const Engine&)=delete;
+ Engine& operator=(const Engine&)=delete;
+ void release() noexcept{
+  if(ctx){llama_free(ctx);ctx=nullptr;}
+  if(model){llama_model_free(model);model=nullptr;}
  }
  void load(string weights,vector<Row>& output){
   ifstream in(weights,ios::binary);
@@ -46,7 +63,7 @@ struct Engine {
    output.push_back(std::move(row));
   }
  }
- ~Engine(){if(ctx)llama_free(ctx);if(model)llama_model_free(model);}
+ ~Engine(){release();}
  vector<int> encode(string text,bool special=false){
   vector<int> ids(text.size()+8);
   int len=llama_tokenize(vocab,text.data(),text.size(),ids.data(),ids.size(),false,special);
@@ -153,6 +170,23 @@ struct Engine {
   return stopped?"":result;
  }
 };
+
+class SingleEngine {
+ string directory;
+ unique_ptr<Engine> current;
+public:
+ Engine& select(const string& dir){
+  if(!current||directory!=dir){
+   current.reset();
+   directory.clear();
+   auto replacement=make_unique<Engine>(dir+"/coder.gguf",dir+"/adapter.bin");
+   directory=dir;
+   current=std::move(replacement);
+  }
+  return *current;
+ }
+};
+
 #ifndef __ANDROID__
 int main(int argc,char**argv){
  Engine e(argv[1],argv[2]);string line;
@@ -169,16 +203,23 @@ int main(int argc,char**argv){
 }
 #else
 #include <jni.h>
-static Engine* engine=nullptr;
+static SingleEngine engine;
+static mutex inferenceMutex;
 extern "C" JNIEXPORT void JNICALL Java_app_scarycoder_studio_Main_cancel(JNIEnv*,jclass){stopped=true;}
 extern "C" JNIEXPORT void JNICALL Java_app_scarycoder_studio_Main_resetCancel(JNIEnv*,jclass){stopped=false;}
 extern "C" JNIEXPORT jbyteArray JNICALL Java_app_scarycoder_studio_Main_infer(JNIEnv* env,jobject owner,jstring path,jbyteArray input,jint mode){
+ lock_guard<mutex> serialized(inferenceMutex);
+ if(!path||!input)return nullptr;
  string buffer(env->GetArrayLength(input),' ');
  env->GetByteArrayRegion(input,0,buffer.size(),(jbyte*)buffer.data());
- const char* p=env->GetStringUTFChars(path,nullptr);string dir(p);env->ReleaseStringUTFChars(path,p);
+ const char* p=env->GetStringUTFChars(path,nullptr);
+ if(!p)return nullptr;
+ string dir(p);
+ env->ReleaseStringUTFChars(path,p);
  string answer;
  try{
-  if(!engine)engine=new Engine(dir+"/coder.gguf",dir+"/adapter.bin");
+  if(stopped)return env->NewByteArray(0);
+  Engine& selected=engine.select(dir);
   std::function<void(const std::string&)> stream;
   if(mode!=3&&(buffer.rfind("Language: Python.",0)==0||buffer.rfind("Language: C++.",0)==0||buffer.rfind("Language: Java.",0)==0)){
    const jclass type=env->GetObjectClass(owner);
@@ -192,7 +233,7 @@ extern "C" JNIEXPORT jbyteArray JNICALL Java_app_scarycoder_studio_Main_infer(JN
     env->DeleteLocalRef(data);
    };
   }
-  answer=engine->run(buffer,nullptr,"",mode,stream);
+  answer=selected.run(buffer,nullptr,"",mode,stream);
  }catch(const exception& ex){answer=string("ERROR ")+ex.what();}
  auto a=env->NewByteArray(answer.size());
  if(a)env->SetByteArrayRegion(a,0,answer.size(),(jbyte*)answer.data());

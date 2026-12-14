@@ -1,0 +1,114 @@
+python-cli	Нужна консольная утилита на Python с argparse
+python-cli	Напиши аргументы командной строки Python
+python-cli	Сделай Python CLI для конвертации текста
+python-cli	Утилита python3 принимает путь к файлу
+python-cli	Скрипт Python запускается из терминала с флагами
+python-cli	Парсер аргументов Python для командной строки
+python-cli	Command-line Python tool using argparse
+python-cli	A Python terminal utility with options
+python-cli	Python CLI program that reads stdin
+python-cli	Script in Python with --verbose and input argument
+python-cli	Простое приложение в терминале на Python
+python-cli	Консольная утилита Python для списка задач
+python-cli	Напиши cli на Питоне для пакетной обработки
+python-cli	Python command-line converter
+python-http	Запусти локальный HTTP API на Python
+python-http	Сделай Python HTTP сервер принимающий GET
+python-http	Python backend возвращает JSON по эндпоинту
+python-http	Нужен маленький REST API на питоне
+python-http	Подними локальный Python сервер для API
+python-http	Python HTTP API on localhost
+python-http	Create local JSON endpoint using Python
+python-http	Python web service bound to loopback
+python-http	Tiny REST backend in Python
+python-http	HTTPServer с JSON ответом на Python
+python-http	Веб API на питоне без зависимостей
+python-http	Python API с маршрутом /health
+python-http	Напиши обработчик HTTP запроса на Python
+python-http	Backend REST на Python в один файл
+web-static	Создай статический сайт HTML CSS JS
+web-static	Сделай веб страницу с кнопками без сервера
+web-static	Нужен лендинг на HTML CSS
+web-static	Веб приложение в браузере, один index.html
+web-static	Портфолио как статический сайт
+web-static	Сайт на чистом JavaScript и CSS
+web-static	Одностраничный сайт с navbar
+web-static	Static website with HTML CSS and JS
+web-static	Frontend page no backend
+web-static	A client-side browser timer using HTML
+web-static	Landing page with CSS styling
+web-static	Веб страница индекс HTML и JS
+web-static	Создай статический фронтенд калькулятора
+web-static	Локальная страница для браузера без API
+java-swing	Создай десктопное приложение Java Swing
+java-swing	Окно JFrame с кнопкой на Java
+java-swing	Настольный интерфейс Swing для заметок
+java-swing	GUI на Java для Windows через Swing
+java-swing	Программа Java Desktop с JTable
+java-swing	Java Swing window with JButton
+java-swing	Desktop Java GUI using javax.swing
+java-swing	A Swing form with text fields
+java-swing	Таблица с GUI на Java Swing
+java-swing	Java JFrame и меню
+java-swing	Графическая программа Swing на ПК
+java-swing	Напиши приложение Java Desktop без Android
+java-swing	Оконное приложение Java с JPanel
+java-swing	Java Swing desktop utility
+cpp-cli	Создай консольную утилиту C++ с CMake
+cpp-cli	Нужен проект C++17 с CMakeLists.txt
+cpp-cli	Консольное приложение C++ для парсинга аргументов
+cpp-cli	Исходник main.cpp для терминала
+cpp-cli	Настрой CMake для программы на C++
+cpp-cli	C++ CLI with CMake
+cpp-cli	A C++ console converter with CMakeLists
+cpp-cli	C++17 standalone terminal application
+cpp-cli	Program in C++ with stdin and main.cpp
+cpp-cli	Утилита командной строки C++ без библиотек
+cpp-cli	Сделай консольный проект C++
+cpp-cli	С++17 утилита с CMake и main
+cpp-cli	Шаблон C++ терминальной программы
+cpp-cli	CMake project with C++ sources
+android-java	Создай Android приложение на Java с Activity
+android-java	Нужен AndroidManifest и Java Activity
+android-java	Сделай мобильный Android проект Gradle
+android-java	Приложение Android с кнопкой на Java
+android-java	На Android простое окно Activity без библиотек
+android-java	Android Java Activity app skeleton
+android-java	Build an Android app with a manifest and Java
+android-java	Android Gradle project for mobile
+android-java	A Java Activity for an Android calculator
+android-java	Скелет APK на Java и Android SDK
+android-java	Мобильный проект Android Studio Java
+android-java	Android MainActivity.java с кнопкой
+android-java	Приложение телефона Android на Java
+android-java	Native Android Activity in Java
+sqlite-python	Сделай Python проект с базой SQLite
+sqlite-python	Python sqlite3 хранит заметки в базе
+sqlite-python	Нужен CRUD в SQLite из Python
+sqlite-python	Python приложение со встроенной SQLite базой
+sqlite-python	Таблица SQLite и сохранение из Python
+sqlite-python	SQLite persistence with Python sqlite3
+sqlite-python	A Python notebook using a SQLite database
+sqlite-python	CRUD using Python and SQLite
+sqlite-python	Local database for Python without a server
+sqlite-python	Python sqlite3 база задач
+sqlite-python	Храни записи приложения Python в базе SQLite
+sqlite-python	Python скрипт со схемой SQLite
+sqlite-python	Локальные заметки Python и SQL таблица
+sqlite-python	SQLite backend in a Python utility
+other	Исправь ошибку в существующем коде
+other	Разбери этот метод Java
+other	Объясни работу указателей C++
+other	Мне нужен Minecraft Fabric мод
+other	Нужен серверный Paper plugin
+other	Собери исходник в Windows EXE
+other	Подскажи какую библиотеку выбрать
+other	Проверь тесты существующего приложения
+other	Сделай приложение, не знаю для какой платформы
+other	Напиши обычную функцию Python
+other	Отформатируй текущий Java файл
+other	Пофикси баг в существующем проекте Android
+other	Review my source without changing files
+other	Fix the SQL query in the current code
+other	Compile this Java class into a jar
+other	Write unit tests for this C++ function

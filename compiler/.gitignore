@@ -1,5 +1,6 @@
 __pycache__/
-.toolchain.*/
 .bridge-token
 *.exe
+*.elf
 *.jar
+*.pyz

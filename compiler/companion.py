@@ -32,6 +32,12 @@ MAX_ARTIFACT_BYTES = 16 * 1024 * 1024
 MAX_CLASSES = 128
 MAX_DIAGNOSTICS = 6000
 MAX_SCRATCH_BYTES = 1024 * 1024 * 1024
+DEFAULT_TARGET = {"Python": "pyz", "Java": "jar", "C++": "exe"}
+LANGUAGE_TARGETS = {"Python": ("pyz",), "Java": ("jar",),
+                    "C++": ("exe", "elf", "linux-arm64", "android-arm64", "android-armv7")}
+EXTRA_ELF_TARGETS = frozenset(("linux-arm64", "android-arm64", "android-armv7"))
+NDK_REVISION = "27.2.12479018"
+NDK_TRIPLES = {"android-arm64": "aarch64-linux-android26", "android-armv7": "armv7a-linux-androideabi26"}
 _TOKEN = re.compile(r"[A-Za-z0-9_-]{32,128}\Z", re.ASCII)
 _IDENT = r"[A-Za-z_$][A-Za-z0-9_$]{0,63}"
 _PACKAGE = re.compile(rf"\bpackage\s+({_IDENT}(?:\.{_IDENT}){{0,7}})\s*;")
@@ -78,9 +84,12 @@ class Tools:
     prlimit: Path
     java_home: Path | None
     zig_home: Path | None
+    python: Path | None
+    native_cpp: Path | None
+    ndk_toolchain: Path | None
 
     @staticmethod
-    def resolve(jdk_home: str | None, zig: str | None) -> Tools:
+    def resolve(jdk_home: str | None, zig: str | None, ndk_home: str | None = None) -> Tools:
         if sys.platform != "linux" or platform.machine() not in ("x86_64", "aarch64", "arm64"):
             raise BuildFailure("Требуется Linux x86-64/ARM64 (в том числе WSL2 с поддержкой sandbox).", 503)
         bwrap, prlimit = shutil.which("bwrap"), shutil.which("prlimit")
@@ -97,7 +106,36 @@ class Tools:
         zig_home = executable.parent if executable else None
         if executable is not None and (executable.name != "zig" or not executable.is_file() or not (zig_home / "lib").is_dir()):
             raise BuildFailure("Укажите исполняемый файл zig из распакованного официального архива.", 503)
-        return Tools(Path(bwrap).resolve(), Path(prlimit).resolve(), java_home, zig_home)
+        system_python = Path("/usr/bin/python3")
+        python = system_python.resolve() if system_python.is_file() else None
+        system_cpp = Path("/usr/bin/g++")
+        tools_present = all(Path("/usr/bin/" + name).is_file() for name in ("as", "ld"))
+        native_cpp = system_cpp.resolve() if platform.machine() == "x86_64" and system_cpp.is_file() and tools_present else None
+        ndk_home = ndk_home or os.environ.get("SCARYCODER_NDK_HOME")
+        ndk_toolchain = None
+        if ndk_home:
+            ndk = Path(ndk_home).resolve()
+            meta = ndk / "source.properties"
+            if platform.machine() != "x86_64":
+                raise BuildFailure("Поддерживаемый официальный Linux NDK r27c требует ПК x86-64.", 503)
+            if not meta.is_file() or meta.stat().st_size > 4096:
+                raise BuildFailure("Укажите корень распакованного Android NDK r27c в --ndk-home.", 503)
+            info = meta.read_text(encoding="utf-8")
+            revision = re.search(r"(?m)^Pkg\.Revision[ \t]*=[ \t]*([^\r\n]+)", info)
+            if revision is None or revision[1].strip() != NDK_REVISION:
+                raise BuildFailure(f"Нужен Android NDK r27c (ревизия {NDK_REVISION}).", 503)
+            ndk_toolchain = ndk / "toolchains/llvm/prebuilt/linux-x86_64"
+            root = ndk_toolchain.resolve()
+            if not root.is_relative_to(ndk):
+                raise BuildFailure("Каталог компилятора Android NDK выходит за пределы пакета.", 503)
+            for name in ("bin/clang++", "bin/ld.lld", "sysroot/usr/include",
+                         "sysroot/usr/lib/aarch64-linux-android/26",
+                         "sysroot/usr/lib/arm-linux-androideabi/26"):
+                path = ndk_toolchain / name
+                valid = path.is_file() and os.access(path, os.X_OK) if name.startswith("bin/") else path.is_dir()
+                if not valid or not path.resolve().is_relative_to(root):
+                    raise BuildFailure("В Android NDK не найдены доверенные clang/lld и sysroot API 26 (ARM64/ARMv7).", 503)
+        return Tools(Path(bwrap).resolve(), Path(prlimit).resolve(), java_home, zig_home, python, native_cpp, ndk_toolchain)
 
 
 def _blank(match: re.Match[str]) -> str:
@@ -214,14 +252,43 @@ def _bwrap_base(tools: Tools, fd: int, language: str, job: Path) -> list[str]:
     elif language == "C++":
         assert tools.zig_home is not None
         cmd.extend(("--ro-bind", str(tools.zig_home), "/toolchain"))
+    elif language == "C++-NDK":
+        assert tools.ndk_toolchain is not None
+        cmd.extend(("--ro-bind", str(tools.ndk_toolchain), "/toolchain"))
+    elif language == "Python":
+        assert tools.python is not None
+        cmd.extend(("--ro-bind", str(tools.python), "/usr/bin/python3"))
+    elif language == "C++-native":
+        assert tools.native_cpp is not None
+        cmd.extend(("--setenv", "PATH", "/usr/bin", "--ro-bind", str(tools.native_cpp), "/usr/bin/g++",
+                    "--ro-bind", "/usr/include", "/usr/include"))
+        if Path("/usr/libexec/gcc").is_dir():
+            cmd.extend(("--ro-bind", "/usr/libexec/gcc", "/usr/libexec/gcc"))
+        for name in ("as", "ld", "x86_64-linux-gnu-as", "x86_64-linux-gnu-ld"):
+            binary = Path("/usr/bin") / name
+            if binary.is_file():
+                cmd.extend(("--ro-bind", str(binary.resolve()), str(binary)))
     else:
         cmd.extend(("--ro-bind", "/usr/bin/true", "/health-check"))
     return cmd
 
 
-def _limited(tools: Tools) -> list[str]:
-    return [str(tools.prlimit), "--as=6442450944", "--cpu=120", f"--fsize={MAX_ARTIFACT_BYTES}",
-            "--nofile=1024", "--nproc=384", "--core=0", "--"]
+def _limited(tools: Tools, profile: str) -> list[str]:
+    import resource
+    # Zig can build hundreds of bundled libc objects during a cold isolated
+    # cross-compile. Bound that tool's descriptors separately, rather than
+    # applying its larger cap to the other compilers.
+    ceiling = 8192 if profile == "C++" else 1024
+    _, hard_limit = resource.getrlimit(resource.RLIMIT_NOFILE)
+    descriptors = min(ceiling, hard_limit) if hard_limit >= 0 else ceiling
+    limits = [str(tools.prlimit), "--as=6442450944", "--cpu=120", f"--fsize={MAX_ARTIFACT_BYTES}",
+              f"--nofile={descriptors}", "--nproc=384", "--core=0", "--"]
+    if profile == "C++":
+        taskset = Path("/usr/bin/taskset")
+        affinity = sorted(os.sched_getaffinity(0))[:4]
+        if affinity and taskset.is_file():
+            limits = [str(taskset), "-c", ",".join(map(str, affinity)), *limits]
+    return limits
 
 
 def _job(path: Path) -> None:
@@ -256,7 +323,7 @@ def _run(tools: Tools, language: str, job: Path, argv: list[str], budget: int) -
     log = job / "diagnostics"
     with socket_filter() as fd, log.open("wb") as output:
         try:
-            p = subprocess.Popen(_limited(tools) + _bwrap_base(tools, fd, language, job) + ["--", *argv],
+            p = subprocess.Popen(_limited(tools, language) + _bwrap_base(tools, fd, language, job) + ["--", *argv],
                                  stdout=output, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL,
                                  env={"PATH": "/usr/bin:/bin", "LANG": "C.UTF-8"},
                                  start_new_session=True, pass_fds=(fd,))
@@ -409,13 +476,101 @@ def check_pe_x64(data: bytes) -> bool:
     return machine == 0x8664 and magic == 0x20b and bool(characteristics & 2) and not bool(characteristics & 0x2000)
 
 
-def compile_artifact(language: str, source: str, tools: Tools) -> BuildResult:
-    if language not in ("Java", "C++"):
-        raise BuildFailure("Поддерживаются Java и C++.", 400)
+def check_elf_x64(data: bytes) -> bool:
+    if len(data) < 64 or data[:7] != b"\x7fELF\x02\x01\x01":
+        return False
+    kind, machine, version, entry, phoff = struct.unpack_from("<HHIQQ", data, 16)
+    header_size, entsize, segments = struct.unpack_from("<HHH", data, 52)
+    return (kind in (2, 3) and machine == 62 and version == 1 and entry > 0 and header_size == 64
+            and entsize == 56 and 0 < segments <= 128 and 64 <= phoff <= len(data) - entsize * segments)
+
+
+
+def check_extra_elf(data: bytes, target: str) -> bool:
+    """Check class, machine, loadable code, ARM ABI and the platform interpreter."""
+    expected = {
+        "linux-arm64": (2, 183, None),
+        "android-arm64": (2, 183, b"/system/bin/linker64"),
+        "android-armv7": (1, 40, b"/system/bin/linker"),
+    }.get(target)
+    if expected is None or len(data) < 64 or data[:4] != b"\x7fELF" or data[5:7] != b"\x01\x01":
+        return False
+    elfclass, machine, wanted = expected
+    if data[4] != elfclass:
+        return False
+    if elfclass == 2:
+        kind, actual, version, entry, phoff, _, flags, header, entsize, count = struct.unpack_from("<HHIQQQIHHH", data, 16)
+        p_offset, p_filesz, p_flags = 8, 32, 4
+        entry_size, header_size, addr_type = 56, 64, "<Q"
+    else:
+        kind, actual, version, entry, phoff, _, flags, header, entsize, count = struct.unpack_from("<HHIIIIIHHH", data, 16)
+        p_offset, p_filesz, p_flags = 4, 16, 24
+        entry_size, header_size, addr_type = 32, 52, "<I"
+        if flags & 0xFF000000 != 0x05000000:  # ARM EABI version 5
+            return False
+    if (kind not in (2, 3) or (wanted is not None and kind != 3) or actual != machine or version != 1
+            or not entry or header != header_size or entsize != entry_size or not 0 < count <= 128
+            or not header <= phoff <= len(data) - entsize * count):
+        return False
+    found_interp = None
+    executable_load = False
+    for offset in range(phoff, phoff + entsize * count, entsize):
+        segment, = struct.unpack_from("<I", data, offset)
+        flags, = struct.unpack_from("<I", data, offset + p_flags)
+        if segment == 1 and flags & 1:  # PT_LOAD and PF_X
+            executable_load = True
+        if segment == 3:
+            start, = struct.unpack_from(addr_type, data, offset + p_offset)
+            size, = struct.unpack_from(addr_type, data, offset + p_filesz)
+            if found_interp is not None or not 2 <= size <= 256 or not 0 < start <= len(data) - size:
+                return False
+            raw = data[start:start + size]
+            if raw[-1] != 0 or b"\x00" in raw[:-1]:
+                return False
+            found_interp = raw[:-1]
+    return executable_load and found_interp == wanted
+
+
+def _target(language: str, target: str | None) -> str:
+    if not isinstance(language, str) or language not in LANGUAGE_TARGETS:
+        raise BuildFailure("Поддерживаются Python, Java и C++.", 400)
+    selected = DEFAULT_TARGET[language] if target is None else target
+    if not isinstance(selected, str) or selected not in LANGUAGE_TARGETS[language]:
+        short = ", ".join(LANGUAGE_TARGETS[language])
+        raise BuildFailure(f"Для {language} поддерживается target: {short}.", 400)
+    return selected
+
+
+def _pyz(source: str) -> bytes:
+    stream = io.BytesIO(b"#!/usr/bin/env python3\n")
+    stream.seek(0, io.SEEK_END)
+    with zipfile.ZipFile(stream, "a") as archive:
+        file = zipfile.ZipInfo("__main__.py")
+        file.external_attr = 0o100644 << 16
+        archive.writestr(file, source.encode("utf-8"), compress_type=zipfile.ZIP_DEFLATED)
+    data = stream.getvalue()
+    with zipfile.ZipFile(io.BytesIO(data), "r") as archive:
+        if archive.namelist() != ["__main__.py"] or archive.testzip() is not None:
+            raise BuildFailure("Не удалось упаковать ZIP-приложение.")
+    return data
+
+
+def compile_artifact(language: str, source: str, tools: Tools, target: str | None = None) -> BuildResult:
+    selected = _target(language, target)
     source = _checked_source(source)
     with tempfile.TemporaryDirectory(prefix="scarycoder-job-") as directory:
         job = Path(directory)
         _job(job)
+        if selected == "pyz":
+            if tools.python is None:
+                raise BuildFailure("Системный Python 3 не найден: установите пакет python3.", 503)
+            (job / "input/Main.py").write_text(source, encoding="utf-8")
+            checker = "with open('/input/Main.py', encoding='utf-8') as f:\n compile(f.read(), '/input/Main.py', 'exec', dont_inherit=True)"
+            code, log = _run(tools, "Python", job, ["/usr/bin/python3", "-I", "-S", "-B", "-c", checker], 15)
+            if code:
+                raise BuildFailure(log or "Python не смог разобрать исходник.")
+            return BuildResult("ScaryProject.pyz", "application/zip", _pyz(source))
+
         if language == "Java":
             if tools.java_home is None:
                 raise BuildFailure("Java-компилятор не настроен. Добавьте --jdk-home.", 503)
@@ -433,19 +588,45 @@ def compile_artifact(language: str, source: str, tools: Tools) -> BuildResult:
             out = _jar(classes, name, package)
             return BuildResult("ScaryProject.jar", "application/java-archive", out)
 
-        if tools.zig_home is None:
-            raise BuildFailure("C++-компилятор не настроен. Укажите --zig.", 503)
         check_cpp(source)
         (job / "input/Main.cpp").write_text(source, encoding="utf-8")
-        argv = ["/toolchain/zig", "c++", "-target", "x86_64-windows-gnu", "-std=c++17", "-O0", "-g0",
-                "-s", "-fdiagnostics-color=never", "/input/Main.cpp", "-o", "/out/ScaryProject.exe"]
-        code, log = _run(tools, language, job, argv, 180)
+        filename = ("ScaryProject-" + selected + ".elf") if selected in EXTRA_ELF_TARGETS else ("ScaryProject." + selected)
+        std_flags = ["-std=c++17", "-O0", "-g0", "-s", "-fdiagnostics-color=never"]
+        tail = ["/input/Main.cpp", "-o", "/out/" + filename]
+        if selected == "elf" and tools.native_cpp is not None:
+            # Pin the Linux system toolchain inside the sandbox. Link the
+            # system C/C++ runtimes into the one-file executable.
+            argv = ["/usr/bin/g++", *std_flags, "-static", *tail]
+            code, log = _run(tools, "C++-native", job, argv, 45)
+        elif selected in NDK_TRIPLES:
+            if tools.ndk_toolchain is None:
+                raise BuildFailure("Для Android ELF укажите --ndk-home с Android NDK r27c.", 503)
+            arch_flags = ["-march=armv7-a"] if selected == "android-armv7" else []
+            argv = ["/toolchain/bin/clang++", "--target=" + NDK_TRIPLES[selected], "--sysroot=/toolchain/sysroot",
+                    "-fuse-ld=lld", "-fPIE", "-pie", "-static-libstdc++", *arch_flags, *std_flags, *tail]
+            code, log = _run(tools, "C++-NDK", job, argv, 45)
+        else:
+            if tools.zig_home is None:
+                raise BuildFailure("Для выбранного C++ формата нужен Zig. Укажите --zig.", 503)
+            triple = {"exe": "x86_64-windows-gnu", "elf": "x86_64-linux-musl",
+                      "linux-arm64": "aarch64-linux-musl"}[selected]
+            static = ["-static"] if selected == "linux-arm64" else []
+            argv = ["/toolchain/zig", "c++", "-target", triple, *static, *std_flags, *tail]
+            code, log = _run(tools, "C++", job, argv, 180)
         if code:
-            raise BuildFailure(log or "Zig не смог собрать Windows EXE.")
-        data = _safe_bytes(job / "out/ScaryProject.exe")
+            raise BuildFailure(log or "C++-компилятор не смог собрать " + selected.upper() + ".")
+        data = _safe_bytes(job / "out" / filename)
+        if selected in EXTRA_ELF_TARGETS:
+            if not check_extra_elf(data, selected):
+                raise BuildFailure("Полученный ELF не совпадает с выбранной архитектурой или платформой.")
+            return BuildResult(filename, "application/x-elf", data)
+        if selected == "elf":
+            if not check_elf_x64(data):
+                raise BuildFailure("Результат не является исполняемым Linux ELF x64.")
+            return BuildResult(filename, "application/x-elf", data)
         if not check_pe_x64(data):
             raise BuildFailure("Результат не является исполняемым Windows PE x64.")
-        return BuildResult("ScaryProject.exe", "application/vnd.microsoft.portable-executable", data)
+        return BuildResult(filename, "application/vnd.microsoft.portable-executable", data)
 
 
 class Bridge(ThreadingHTTPServer):
@@ -538,14 +719,16 @@ class Handler(BaseHTTPRequestHandler):
             if len(body) != length:
                 raise ValueError("truncated")
             data = json.loads(body.decode("utf-8"))
-            if not isinstance(data, dict) or set(data) != {"language", "source"}:
+            if not isinstance(data, dict) or set(data) not in ({"language", "source"}, {"language", "source", "target"}):
                 raise ValueError("invalid")
+            if "target" in data and not isinstance(data["target"], str):
+                raise ValueError("invalid target")
         except (UnicodeError, ValueError, TimeoutError, RecursionError, ConnectionError):
-            return self._error(400, "Ожидается JSON с полями language и source.")
+            return self._error(400, "Ожидается JSON: language, source и необязательная строка target.")
         if not self.server.jobs.acquire(blocking=False):
             return self._error(429, "Уже идёт сборка. Повторите позже.")
         try:
-            result = compile_artifact(data["language"], data["source"], self.server.tools)
+            result = compile_artifact(data["language"], data["source"], self.server.tools, data.get("target"))
         except BuildFailure as exc:
             self._error(exc.status, str(exc))
         except (OSError, ValueError, RuntimeError):
@@ -565,6 +748,7 @@ def _valid_token(value: str) -> str:
 def _choice(parser: argparse.ArgumentParser):
     parser.add_argument("--jdk-home", help="корень JDK 17+ (по умолчанию JAVA_HOME или javac из PATH)")
     parser.add_argument("--zig", help="путь к официальному zig 0.15.2 (по умолчанию SCARYCODER_ZIG или PATH)")
+    parser.add_argument("--ndk-home", help="корень Android NDK r27c (по умолчанию SCARYCODER_NDK_HOME)")
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -572,7 +756,8 @@ def main(argv: list[str] | None = None) -> int:
     modes = cli.add_subparsers(dest="command", required=True)
     build = modes.add_parser("build", help="собрать один проверенный локальный файл")
     _choice(build)
-    build.add_argument("--language", choices=("Java", "C++"), required=True)
+    build.add_argument("--language", choices=tuple(LANGUAGE_TARGETS), required=True)
+    build.add_argument("--target", choices=("pyz", "jar", "exe", "elf", "linux-arm64", "android-arm64", "android-armv7"), help="формат результата (по умолчанию зависит от языка)")
     build.add_argument("source", type=Path)
     build.add_argument("-o", "--output", required=True, type=Path)
     serve = modes.add_parser("serve", help="запустить HTTP-мост на 127.0.0.1")
@@ -587,21 +772,27 @@ def main(argv: list[str] | None = None) -> int:
         if args.command == "token":
             print(secrets.token_urlsafe(32))
             return 0
-        tools = Tools.resolve(args.jdk_home, args.zig)
+        tools = Tools.resolve(args.jdk_home, args.zig, args.ndk_home)
         check_sandbox(tools)
         if args.command == "doctor":
-            print(f"Изоляция: OK\nJava: {'найдена' if tools.java_home else 'не найдена'}\nZig: {'найден' if tools.zig_home else 'не найден'}")
+            print(f"Изоляция: OK\nPython 3: {'найден' if tools.python else 'не найден'}")
+            print(f"Java: {'найдена' if tools.java_home else 'не найдена'}\nZig: {'найден' if tools.zig_home else 'не найден'}")
+            print(f"Linux x64 G++: {'найден' if tools.native_cpp else 'не найден; для ELF нужен Zig'}")
+            print(f"Android NDK r27c: {'найден' if tools.ndk_toolchain else 'не найден; Android ELF недоступен'}")
             return 0
         if args.command == "build":
             if args.source.stat().st_size > MAX_SOURCE_BYTES:
                 raise BuildFailure("Исходник больше 96 КБ.", 413)
-            result = compile_artifact(args.language, args.source.read_text(encoding="utf-8"), tools)
-            expected = ".jar" if args.language == "Java" else ".exe"
-            if args.output.suffix.lower() != expected:
-                raise BuildFailure(f"Выходной файл должен иметь расширение {expected}.", 400)
+            selected = _target(args.language, args.target)
+            extension = "elf" if selected in EXTRA_ELF_TARGETS else selected
+            if args.output.suffix.lower() != "." + extension:
+                raise BuildFailure(f"Выходной файл должен иметь расширение .{extension}.", 400)
+            result = compile_artifact(args.language, args.source.read_text(encoding="utf-8"), tools, selected)
             # Exclusive creation prevents accidentally replacing an existing build or a symlink.
             with args.output.open("xb") as destination:
                 destination.write(result.data)
+                if extension in ("elf", "pyz"):
+                    os.fchmod(destination.fileno(), 0o700)
             print(f"Готово: {args.output}")
             return 0
         if not (1024 <= args.port <= 65535):
