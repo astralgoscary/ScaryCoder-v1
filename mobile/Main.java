@@ -25,6 +25,8 @@ public class Main extends Activity {
     static final ExecutorService worker=Executors.newSingleThreadExecutor();
     static final ExecutorService workspaceWorker=Executors.newSingleThreadExecutor();
     static final ExecutorService syntaxWorker=Executors.newSingleThreadExecutor();
+    static final ExecutorService buildWorker=Executors.newSingleThreadExecutor();
+    static final AtomicBoolean building=new AtomicBoolean();
     static final AtomicBoolean busy=new AtomicBoolean();
     static volatile boolean ready;
     static final long MODEL_BYTES=1117320768L;
@@ -35,6 +37,7 @@ public class Main extends Activity {
     WebView web;
     WebMessagePort port;
     WorkspaceFiles workspace;
+    BuildBridge buildBridge;
     private native byte[] infer(String dir,byte[] input,int mode);
     private static native void resetCancel();
     private static native void cancel();
@@ -199,7 +202,42 @@ public class Main extends Activity {
             send("FILE Файл сохранён");
         });
     }
+    private void saveBuilt(BuildBridge.Result result){
+        runOnUiThread(()->{
+            if(isDestroyed())return;
+            if(export!=null){send("BUILD STATUS Закройте открытое сохранение и повторите сборку.");return;}
+            export=result.bytes;
+            Intent intent=new Intent(Intent.ACTION_CREATE_DOCUMENT);
+            intent.addCategory(Intent.CATEGORY_OPENABLE);
+            intent.setType(result.mime);
+            intent.putExtra(Intent.EXTRA_TITLE,result.name);
+            try{startActivityForResult(intent,7);send("BUILD STATUS Сборка готова. Выберите, куда сохранить "+result.name+".");}
+            catch(Exception e){export=null;send("BUILD STATUS Не удалось открыть сохранение.");}
+        });
+    }
     private void request(String text){
+        if(text.equals("BUILD STATE")){send("BUILD CONFIG "+(buildBridge.configured()?"1":"0"));return;}
+        if(text.startsWith("BUILD TOKEN ")){
+            boolean ok=buildBridge.setToken(text.substring(12).trim());
+            send("BUILD CONFIG "+(buildBridge.configured()?"1":"0"));
+            send("BUILD STATUS "+(ok?"Настройки локального сборщика сохранены.":"Токен должен содержать от 32 до 128 символов A–Z, a–z, 0–9, _ и -."));
+            return;
+        }
+        if(text.startsWith("BUILD REQUEST ")){
+            if(text.length()>150000){send("BUILD STATUS Исходник слишком большой.");return;}
+            if(!building.compareAndSet(false,true)){send("BUILD STATUS Сборка уже выполняется.");return;}
+            buildWorker.execute(()->{
+                try{
+                    JSONObject json=new JSONObject(text.substring(14));
+                    send("BUILD STATUS Компилирую на локальном сборщике…");
+                    saveBuilt(buildBridge.build(json.getString("language"),json.getString("source")));
+                }catch(BuildBridge.Failure e){send((e.diagnostic?"BUILD DIAGNOSTIC ":"BUILD STATUS ")+e.getMessage());}
+                catch(Exception e){send("BUILD STATUS Не удалось получить файл сборки.");}
+                finally{building.set(false);}
+            });
+            return;
+        }
+
         if(text.equals("WS STATUS")){sendWorkspace("");return;}
         if(text.equals("WS PICK")){
             try{workspace.choose();}catch(Exception e){sendWorkspace("Выбор папки недоступен.");}
@@ -237,7 +275,7 @@ public class Main extends Activity {
             if(ready)cancel();
             return;
         }
-        final int mode=text.startsWith("RUN RAW\n")?1:text.startsWith("RUN TEST\n")?2:0;
+        final int mode=text.startsWith("RUN RAW\n")?1:text.startsWith("RUN TEST\n")?2:text.startsWith("RUN BUILD\n")?4:text.startsWith("RUN MC\n")?5:0;
         final String prompt=mode==0?text:text.substring(text.indexOf('\n')+1);
         if(prompt.length()>16000){send("ERROR Сократите запрос или отключите передачу открытого кода.");return;}
         if(busy.get()){send("ERROR Модель занята или импортируется.");return;}
@@ -263,6 +301,8 @@ public class Main extends Activity {
                     prepare("algo.bin",0);
                     prepare("filter.bin",0);
                     prepare("filter-test.bin",0);
+                    prepare("build-adapter.bin",0);
+                    prepare("minecraft-adapter.bin",0);
                     prepare("convert.bin",0);
                     ready=true;
                 }
@@ -283,6 +323,7 @@ public class Main extends Activity {
     public void onCreate(Bundle state){
         super.onCreate(state);
         workspace=new WorkspaceFiles(this);
+        buildBridge=new BuildBridge(this);
         web=new WebView(this);
         web.setBackgroundColor(0xfff7f8ef);
         getWindow().setStatusBarColor(0xfff7f8ef);
@@ -319,6 +360,7 @@ public class Main extends Activity {
                     case "engine.js":type="application/javascript";break;
                     case "library-context.js":type="application/javascript";break;
                     case "quality.js":type="application/javascript";break;
+                    case "minecraft-projects.js":type="application/javascript";break;
                     case "idea.css":type="text/css";break;
                     case "manifest.webmanifest":type="application/manifest+json";break;
                     case "icon.png":type="image/png";break;

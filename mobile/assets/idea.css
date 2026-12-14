@@ -25,3 +25,9 @@ article button.active{background:var(--idea-lime);color:#172109}
 #issue{background:#39301f!important;color:#ffdab0!important}
 :focus-visible{outline:2px solid var(--idea-focus);outline-offset:2px}
 @media(max-width:560px){header{padding:9px 11px} #ideaPanel,#libraryPanel{padding:10px} #reset{font-size:.8rem}}
+#artifactTools{margin-top:10px;flex-wrap:wrap}
+#artifactMode,#buildToken{background:#10161e;color:var(--idea-ink);border:1px solid var(--idea-edge);border-radius:6px;padding:5px}
+#buildPanel{margin-top:10px;border-top:1px solid var(--idea-edge);padding-top:10px}
+#buildPanel button,#buildToggle{color:var(--idea-ink);background:#222832;border:1px solid var(--idea-edge);border-radius:6px}
+#buildSettings{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+#buildStatus{background:#0d1117;color:#dce4ed;padding:8px;white-space:pre-wrap;overflow-wrap:anywhere;max-height:25vh;overflow:auto}

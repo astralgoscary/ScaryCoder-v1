@@ -1,0 +1,19 @@
+Welcome to the workshop.
+===END===
+package app.scarycoder.paper;
+import org.bukkit.command.*;
+import org.bukkit.plugin.java.JavaPlugin;
+public final class IdeaPlugin extends JavaPlugin {
+@Override public void onEnable() {
+Command command = getCommand("aboutidea");
+if (command != null) {
+command.setExecutor(new CommandExecutor() {
+@Override public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
+sender.sendMessage("Workshop ready");
+return true;
+}
+});
+}
+}
+}
+===END===

@@ -1,0 +1,62 @@
+{
+  "base": {
+    "passed": 0,
+    "total": 2,
+    "cases": [
+      {
+        "platform": "fabric",
+        "compiled": false,
+        "matches_contract": false,
+        "passed": false,
+        "diagnostics": "IdeaMod.java:5: error: package net.minecraft.server.command does not exist\nimport net.minecraft.server.command.CommandSource;\n                                   ^\nIdeaMod.java:6: error: package net.minecraft.server.command does not exist\nimport net.minecraft.server.command.ServerCommandSource;\n                                   ^\nIdeaMod.java:11: error: incompatible types: incompatible parameter types in lambda expression\n        CommandRegistrationCallback.EVENT.register((dispatcher, registry) -> {\n                                                   ^\nIdeaMod.java:13: error: cannot find symbol\n                if (commandSender instanceof ServerCommandSource) {\n                                             ^\n  symbol:   class ServerCommandSource\n  location: class IdeaMod\nIdeaMod.java:14: error: cannot find"
+      },
+      {
+        "platform": "paper",
+        "compiled": false,
+        "matches_contract": true,
+        "passed": false,
+        "diagnostics": "IdeaPlugin.java:8: error: incompatible types: incompatible parameter types in lambda expression\n        getCommand(\"aboutidea\").setExecutor((sender, args) -> {\n                                            ^\nNote: Some messages have been simplified; recompile with -Xdiags:verbose to get full output\n1 error\n"
+      }
+    ]
+  },
+  "trained": {
+    "passed": 0,
+    "total": 2,
+    "cases": [
+      {
+        "platform": "fabric",
+        "compiled": false,
+        "matches_contract": false,
+        "passed": false,
+        "diagnostics": "IdeaMod.java:1: error: class, interface, enum, or record expected\nWelcome to the workshop.\n^\n1 error\n"
+      },
+      {
+        "platform": "paper",
+        "compiled": false,
+        "matches_contract": true,
+        "passed": false,
+        "diagnostics": "IdeaPlugin.java:8: error: cannot find symbol\ncommand.setExecutor(new CommandExecutor() {\n       ^\n  symbol:   method setExecutor(<anonymous CommandExecutor>)\n  location: variable command of type Command\n1 error\n"
+      }
+    ]
+  },
+  "starter": {
+    "passed": 2,
+    "total": 2,
+    "cases": [
+      {
+        "platform": "fabric",
+        "compiled": true,
+        "matches_contract": true,
+        "passed": true,
+        "diagnostics": ""
+      },
+      {
+        "platform": "paper",
+        "compiled": true,
+        "matches_contract": true,
+        "passed": true,
+        "diagnostics": ""
+      }
+    ]
+  }
+}

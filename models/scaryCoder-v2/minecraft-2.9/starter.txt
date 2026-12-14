@@ -1,0 +1,28 @@
+package app.scarycoder.fabric;
+import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
+import net.minecraft.commands.Commands;
+import net.minecraft.network.chat.Component;
+public final class IdeaMod implements ModInitializer {
+  @Override public void onInitialize() {
+    CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) ->
+      dispatcher.register(Commands.literal("serverguide").executes(ctx -> {
+        ctx.getSource().sendSuccess(() -> Component.literal("Welcome to the workshop"), false);
+        return 1;
+      })));
+  }
+}
+===END===
+package app.scarycoder.paper;
+import org.bukkit.command.PluginCommand;
+import org.bukkit.plugin.java.JavaPlugin;
+public final class IdeaPlugin extends JavaPlugin {
+  @Override public void onEnable() {
+    PluginCommand configured = getCommand("aboutidea");
+    if (configured != null) configured.setExecutor((sender, command, label, args) -> {
+      sender.sendMessage("Workshop ready");
+      return true;
+    });
+  }
+}
+===END===

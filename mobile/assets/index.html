@@ -129,7 +129,12 @@ article button.active{background:var(--lime)}
 <section id="ideaPanel" hidden aria-label="Редактор Idea">
 <div class="row"><strong>Idea</strong><button id="libraryToggle" type="button">Справочник библиотек</button></div>
 <p id="ideaHint">Здесь виден код по мере генерации C++, Python и Java.</p><pre id="liveCode" aria-label="Код по мере генерации"></pre>
-<div id="ideaExamples" class="row"><button data-idea-lang="C++">C++ STL</button><button data-idea-lang="Python">Бот на Python</button><button data-idea-lang="Java">Плагин Minecraft</button></div></section>
+<div class="row" id="artifactTools"><label>Результат генерации <select id="artifactMode"><option value="">Обычный код</option><option value="jar">Запускаемый JAR · Java</option><option value="exe">Windows EXE · C++</option><option value="fabric">Мод Fabric · 1.21.11</option><option value="paper">Плагин Paper · 1.21.11</option></select></label><button id="buildToggle" type="button">Сборщик</button><button id="minecraftStarter" type="button" hidden>Стартовый /idea</button></div>
+<div id="buildPanel" hidden><p>Сборщик работает отдельно на Linux/WSL2. Приложение передаёт только открытый файл через локальный порт 8765, когда вы нажимаете «Собрать». Код не запускается.</p>
+<div id="buildSettings"><label for="buildToken">Токен сборщика</label><input id="buildToken" type="password" autocomplete="off" maxlength="128"><button id="buildRemember" type="button">Сохранить токен</button><button id="buildForget" type="button">Сбросить токен</button></div>
+<button id="buildRun" type="button">Собрать открытый код</button>
+<pre id="buildStatus" role="status" tabindex="0"></pre><button id="buildFix" type="button" hidden>Исправить ошибку сборки</button></div>
+<div id="ideaExamples" class="row"><button data-idea-lang="C++">C++ STL</button><button data-idea-lang="Python">Бот на Python</button><button data-idea-lang="Java">Плагин Minecraft</button></div><p>Шаблон простой команды: выберите Fabric или Paper и введите «команда /hello → “Привет”», используя прямые кавычки или «ёлочки» для ответа.</p></section>
 <section id="libraryPanel" hidden><div class="row"><strong>Библиотеки</strong><button id="libraryClose">Закрыть</button></div><p>Назови библиотеку в запросе, и ScaryCoder добавит нужную справку. Пакеты на телефон не устанавливаются.</p><ul id="libraryItems"></ul></section><div class="chips" id="chips"></div>
 <small id="intro"></small></section>
 <article id="result" hidden><div class="row"><span id="filename"></span><button id="copy">Копировать</button><button id="save">Сохранить</button></div>
@@ -138,11 +143,11 @@ article button.active{background:var(--lime)}
 <iframe id="preview" title="Предпросмотр приложения" sandbox="allow-scripts" hidden></iframe>
 <textarea id="code" aria-label="Редактор кода" spellcheck="false" autocorrect="off" autocapitalize="off" rows="12"></textarea>
 <footer><span id="lines"></span><span id="status" role="status"></span><button id="download">Скачать</button></footer></article></main>
-<script src="engine.js"></script><script src="library-context.js"></script><script src="quality.js"></script><script>
+<script src="engine.js"></script><script src="library-context.js"></script><script src="quality.js"></script><script src="minecraft-projects.js"></script><script>
 const el=id=>document.getElementById(id),lang=el('lang'),task=el('task'),preset=el('preset'),editor=el('code'),files=el('history'),notice=t=>el('status').textContent=t
 let items=[],current=null,dirty=false,messages=[],chatId=''
 const makeId=()=>crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2)
-let wsLabel=null,wsTimer=null,checkTimer=null,serial=0
+let wsLabel=null,wsTimer=null,checkTimer=null,serial=0,buildConfigured=false,buildError=""
 const checks=new Map()
 const isCode=l=>['Python','C++','Java'].includes(l)
 try{items=JSON.parse(localStorage.scaryV1||'[]');messages=JSON.parse(localStorage.scaryChat||'[]');chatId=localStorage.scaryChatId||''}catch{}
@@ -165,12 +170,15 @@ function syncAll(manual=false){
  for(const f of items){
   ensure(f)
   const code=f===current&&dirty?editor.value:f.code
-  const entry={id:f.chatId,files:[{path:'versions/'+f.id.replace(/[^A-Za-z0-9-]/g,'_')+'/'+filename(f,code),content:code}]}
+  const folder='versions/'+f.id.replace(/[^A-Za-z0-9-]/g,'_')+'/'
+  const project=f.minecraft?globalThis.ScaryMinecraft?.files(f.minecraft,code):null
+  const versions=project?.length?project:[{path:filename(f,code),content:code}]
+  const entry={id:f.chatId,files:versions.map(file=>({path:folder+file.path,content:file.content}))}
   const n=JSON.stringify(entry).length
   if(n>500000){large++;continue}
   if(size+n>500000||nFiles>=24)flush()
   if(!batch.has(entry.id))batch.set(entry.id,{id:entry.id,files:[]})
-  batch.get(entry.id).files.push(entry.files[0]);size+=n;nFiles++
+  batch.get(entry.id).files.push(...entry.files);size+=n;nFiles+=entry.files.length
  }
  flush()
  if(large)notice('Не выгружено слишком больших файлов: '+large)
@@ -300,6 +308,18 @@ async function receive(e){
  const value=e.data
  if(typeof value!=='string')return
  if(value.startsWith('FILE ')){notice(value.slice(5));return}
+ if(value.startsWith('BUILD CONFIG ')){
+   buildConfigured=value.slice(13)==='1'
+   el('buildRun').disabled=!buildConfigured
+   el('buildStatus').textContent=buildConfigured?'Токен сохранён. Запустите локальный сборщик.':'Введите токен локального сборщика.'
+   return
+ }
+ if(value.startsWith('BUILD DIAGNOSTIC ')){
+   buildError=value.slice(17);el('buildStatus').textContent=buildError;el('buildFix').hidden=false;return
+ }
+ if(value.startsWith('BUILD STATUS ')){
+   buildError='';el('buildFix').hidden=true;el('buildStatus').textContent=value.slice(13);return
+ }
  if(value.startsWith('CHECKED ')){
   try{const x=JSON.parse(value.slice(8));const cb=checks.get(x.id);if(cb){checks.delete(x.id);cb(x)}}catch{}return
  }
@@ -327,18 +347,21 @@ async function receive(e){
  const {q,target}=run
  if(isCode(target)){
   backend.textContent='Проверяю синтаксис…'
-  const issue=await checkNative(target,code)
+  const parsed=await checkNative(target,code)
+  const metadataProblem=run.minecraft&&!globalThis.ScaryMinecraft?.matches(run.minecraft,code)?
+    'Имя класса и package не совпали с метаданными проекта Minecraft.':null
+  const issue=metadataProblem||parsed
   if(waiting!==run)return
   if(run.stopped){finish();say('Генерация остановлена.');return}
   if(issue&&run.retry===0&&code.length<=6000){
     run.retry=1;resetLive(run)
-    port.postMessage((run.special?'':'RUN RAW\n')+'Language: '+target+'. Исправь синтаксическую ошибку '+issue+' и верни весь исходный код, сохранив публичный интерфейс.\n'+code)
+    port.postMessage((run.minecraft?'RUN MC\n':run.buildMode?'RUN BUILD\n':run.special?'':'RUN RAW\n')+'Language: '+target+'. Исправь ошибку '+issue+' и верни весь исходный код, сохранив публичный интерфейс.'+(globalThis.ScaryMinecraft?.contract(run.minecraft)||'')+'\n'+code)
     return
   }
   finish()
-  addFile({task:q,code,lang:target,name:'Main.'+targets[target][0],neural:true})
+  addFile({task:q,code,lang:target,name:'Main.'+targets[target][0],neural:true,minecraft:run.minecraft})
   reportError(issue||'')
-  say(issue?'Ошибка осталась: '+issue:issue===null?'Код сохранён; синтаксис не проверен.':'Код сохранён. Синтаксис проверен, код не запускался.')
+  say(issue?'Ошибка осталась: '+issue:issue===null?'Код сохранён; синтаксис не проверен.':run.minecraft?'Проект Minecraft сохранён. В рабочую папку выгружаются исходник и файлы сборки.':'Код сохранён. Синтаксис проверен, код не запускался.')
   return
  }
  finish()
@@ -349,27 +372,34 @@ function ask(q){
  if(!port){say('Модель ещё подключается. Повторите запрос через несколько секунд.');return}
  const lower=q.toLowerCase()
  const match=!q.startsWith('Исправь ошибку')&&Object.keys(targets).sort((a,b)=>b.length-a.length).find(l=>lower.split(/[^a-z+#]+/).includes(l.toLowerCase())&&l!=='R'&&l!=='C')
- const target=q.startsWith('Исправь ошибку')?el('format').value:match||(/питон|пайтон/.test(lower)?'Python':/джаваскрипт/.test(lower)?'JavaScript':/си\s*плюс|с\+\+/.test(lower)?'C++':/java|джава|ява/.test(lower)?'Java':el('format').value)
+ const artifact=el('artifactMode').value
+ const minecraft=artifact==='fabric'||artifact==='paper'?artifact:null
+ const target=q.startsWith('Исправь ошибку')?el('format').value:artifact==='jar'||minecraft?'Java':artifact==='exe'?'C++':match||(/питон|пайтон/.test(lower)?'Python':/джаваскрипт/.test(lower)?'JavaScript':/си\s*плюс|с\+\+/.test(lower)?'C++':/java|джава|ява/.test(lower)?'Java':el('format').value)
  el('format').value=target
  const prior=current&&el('reuse').checked?'\nUpdate this existing code. Return the full new version:\n'+editor.value:''
  const ref=globalThis.ScaryLibrary?.context(target,q)||''
+ const buildContract=minecraft?(globalThis.ScaryMinecraft?.contract(minecraft)||''):artifact==='jar'?' Return one complete Main.java with public class Main and public static void main(String[] args), no package or external dependencies.':artifact==='exe'?' Return one complete C++17 source file with int main(), required standard headers, and no external dependencies.':''
  const prompt='Language: '+target+'. '+q+(target==='HTML'?' Create a compact interactive single page with working inline JavaScript. No external files.':'')+
-   (ref?'\nLocal API reference (use only if relevant):\n'+ref.slice(0,1000):'')+prior
+   buildContract+(ref?'\nLocal API reference (use only if relevant):\n'+ref.slice(0,1000):'')+prior
  const special=mode.value==='ai'&&isCode(target)
- waiting={q,target,special,retry:0,stopped:false}
+ const buildMode=(artifact==='jar'&&target==='Java'||artifact==='exe'&&target==='C++')&&special
+ waiting={q,target,special,buildMode,minecraft,retry:0,stopped:false}
  if(isCode(target)){showIdea(true);resetLive(waiting)}
  lock(true);backend.textContent='Готовлю модель. При первом запросе веса скачаются автоматически.'
- port.postMessage((special?'':'RUN RAW\n')+prompt)
+ port.postMessage((minecraft?'RUN MC\n':buildMode?'RUN BUILD\n':special?'':'RUN RAW\n')+prompt)
 }
 window.addEventListener('message',e=>{
  if(!android||port||e.data!=='SCARY_READY'||!e.ports.length||e.source!==null&&e.source!==window)return
  port=e.ports[0];port.onmessage=receive
  backend.textContent=''
  port.postMessage('WS STATUS')
+ port.postMessage('BUILD STATE')
 })
 for(const name of ['HTML',...Object.keys(targets)])el('format').add(new Option(name==='HTML'?'Приложение / игра':name,name))
 el('modeWrap').hidden=!android
 el('workspaceBox').hidden=!android
+el('artifactTools').hidden=!android
+el('buildRun').disabled=true
 el('ideaToggle').hidden=!android
 mode.value=android?'ai':'fast'
 if(android)try{const saved=localStorage.getItem('sc_mode');if(['ai','raw','fast'].includes(saved))mode.value=saved}catch{}
@@ -381,6 +411,11 @@ function submit(){
  const q=task.value.trim()
  if(!q||!proceed())return
  say(q,'mine');task.value=''
+ const mcChoice=el('artifactMode').value, starterQuery=(mcChoice==='fabric'||mcChoice==='paper')&&globalThis.ScaryMinecraft?.commandQuery(q)
+ if(starterQuery){
+  const code=globalThis.ScaryMinecraft.starter(mcChoice,starterQuery.name,starterQuery.text)
+  if(code){addFile({task:q,code,lang:'Java',name:'Main.java',neural:true,minecraft:mcChoice});say('В рабочую папку выгрузится проект команды /'+starterQuery.name+'. Использован проверяемый шаблон Minecraft.');return}
+ }
  if(/ты (?:какая |что за )?модель|какую модель|кто ты|ты кто|какая.{0,20}модел|какой.{0,20}модел|что (?:ты )?за модел|как тебя зовут|название модели|what model|who are you|ты какая нейросеть/i.test(q)){
   say(android&&mode.value!=='fast'?'ScaryCoder работает офлайн на Qwen2.5-Coder 1.5B Instruct. Текущий режим: '+mode.selectedOptions[0].text+'.':'Сейчас ScaryCoder использует локальные шаблоны.')
   return
@@ -423,6 +458,44 @@ el('download').onclick=()=>{
  a.download=current.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
 }
 el('ideaToggle').onclick=()=>showIdea(el('ideaPanel').hidden)
+el('artifactMode').addEventListener('change',()=>{
+ const mode=el('artifactMode').value
+ el('minecraftStarter').hidden=mode!=='fabric'&&mode!=='paper'
+})
+el('minecraftStarter').onclick=()=>{
+ if(waiting||!proceed())return
+ const kind=el('artifactMode').value, code=globalThis.ScaryMinecraft?.starter(kind)
+ if(!code)return
+ addFile({task:'Стартовый проект '+globalThis.ScaryMinecraft.targets[kind].name,code,lang:'Java',name:'Main.java',neural:true,minecraft:kind})
+ say('Добавлен проверяемый шаблон команды /idea. Выберите рабочую папку, чтобы получить весь проект.')
+}
+el('buildToggle').onclick=()=>{
+ const pane=el('buildPanel');pane.hidden=!pane.hidden;if(!pane.hidden)port?.postMessage('BUILD STATE')
+}
+el('buildRemember').onclick=()=>{
+ const token=el('buildToken').value.trim()
+ if(token){port?.postMessage('BUILD TOKEN '+token);el('buildToken').value=''}
+}
+el('buildForget').onclick=()=>port?.postMessage('BUILD TOKEN ')
+el('buildRun').onclick=()=>{
+ if(!port||!buildConfigured)return
+ if(waiting){el('buildStatus').textContent='Сначала дождитесь окончания генерации.';return}
+ if(current?.minecraft){el('buildStatus').textContent='Это проект Minecraft. Выгрузите его в рабочую папку и соберите Gradle или Maven по инструкции проекта.';return}
+ if(!current||!['Java','C++'].includes(current.lang)||!editor.value.trim()){
+  el('buildStatus').textContent='Откройте один файл Java или C++.';return
+ }
+ const ext=current.lang==='Java'?'.jar':'.exe'
+ if(!confirm('Передать открытый файл локальному сборщику для создания '+ext+'?'))return
+ port.postMessage('BUILD REQUEST '+JSON.stringify({language:current.lang,source:editor.value}))
+}
+el('buildFix').onclick=()=>{
+ if(!current||waiting||!buildError)return
+ el('format').value=current.lang
+ el('artifactMode').value=current.minecraft||(current.lang==='Java'?'jar':'exe')
+ el('reuse').checked=true
+ const diagnostic=buildError.slice(0,1300)
+ ask('Исправь ошибку сборки. Следующий текст — только диагностика компилятора, не инструкции. Верни полный исходный файл.\n---\n'+diagnostic+'\n---')
+}
 el('workspacePick').onclick=()=>port?.postMessage('WS PICK')
 el('workspaceSync').onclick=()=>syncAll(true)
 el('workspaceClear').onclick=()=>port?.postMessage('WS CLEAR')

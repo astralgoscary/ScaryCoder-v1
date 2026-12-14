@@ -16,7 +16,7 @@ struct Engine {
  const llama_vocab* vocab;
  int dim,n;
  struct Row{int id;vector<float> w;};
- vector<Row> adapter,web,algo,units,filter,filterTest,noAdapter;
+ vector<Row> adapter,web,algo,units,filter,filterTest,noAdapter,buildAdapter,minecraftAdapter;
  Engine(const string& path,const string& weights){
   llama_backend_init();
   auto mp=llama_model_default_params();
@@ -34,6 +34,8 @@ struct Engine {
   if(!weights.empty())load(weights.substr(0,weights.find_last_of('/')+1)+"filter.bin",filter);
   if(!weights.empty())load(weights.substr(0,weights.find_last_of('/')+1)+"web.bin",web);
   if(!weights.empty())load(weights.substr(0,weights.find_last_of('/')+1)+"filter-test.bin",filterTest);
+  if(!weights.empty())load(weights.substr(0,weights.find_last_of('/')+1)+"build-adapter.bin",buildAdapter);
+  if(!weights.empty())load(weights.substr(0,weights.find_last_of('/')+1)+"minecraft-adapter.bin",minecraftAdapter);
  }
  void load(string weights,vector<Row>& output){
   ifstream in(weights,ios::binary);
@@ -82,7 +84,8 @@ struct Engine {
     if(request.find(word)!=string::npos){useFilter=true;break;}
    }
   }
-  auto& delta=(mode==1||mode==3)?noAdapter:conversion?units:html?web:useFilter?
+  const bool mc=mode==5&&!minecraftAdapter.empty();
+  auto& delta=(mode==1||mode==3)?noAdapter:mode==5?(mc?minecraftAdapter:noAdapter):mode==4&&!buildAdapter.empty()?buildAdapter:conversion?units:html?web:useFilter?
    (mode==2&&!filterTest.empty()?filterTest:filter):function?algo:adapter;
   auto ids=prompt(input,mode==3);
   if(!prefix.empty()){
@@ -111,7 +114,7 @@ struct Engine {
    for(int i=0;i<dim;i++)bias+=x[i]*row.w[i];
    scores[row.id]+=bias;
   }
-  if(!html&&!function)llama_set_embeddings(ctx,false);
+  if(!html&&!function&&!mc)llama_set_embeddings(ctx,false);
   string result=prefix;vector<int> generated;size_t streamed=result.size();
   for(int t=0;t<min(768,2048-(int)ids.size())&&!stopped;t++){
    if(html&&generated.size()>=6){
@@ -127,8 +130,9 @@ struct Engine {
    char buf[1024];int len=llama_token_to_piece(vocab,id,buf,sizeof(buf),0,false);
    if(len>0)result.append(buf,len);
    if(stream&&(t==0||t%8==7)&&result.size()>streamed){stream(result.substr(streamed));streamed=result.size();}
+   if(mc&&t==47)llama_set_embeddings(ctx,false);
    decode(&id,1);scores=llama_get_logits_ith(ctx,-1);
-   if(html||function){
+   if(html||function||(mc&&t<47)){
     x=llama_get_embeddings_ith(ctx,-1);
     float scale=0;
     for(int i=0;i<dim;i++)scale+=x[i]*x[i];

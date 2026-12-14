@@ -1,0 +1,60 @@
+def	Language: Python. Напиши функцию group_parity(xs), которая разделяет числа на чётные и нечётные, сохраняя порядок.
+def	Language: Python. Исправь функцию average(xs), чтобы пустой список возвращал None вместо деления на ноль.
+def	Language: Python. Реализуй функцию flatten_once(xss), объединяющую вложенные списки ровно на один уровень.
+def	Language: Python. Напиши функцию palindrome(text), игнорирующую регистр и пробельные знаки.
+def	Language: Python. Напиши функцию count_words(text): слова разделены произвольными пробелами.
+def	Language: Python. Напиши чистую функцию merge_sorted(a,b), объединяющую два отсортированных списка с повторами.
+def	Language: Python. Исправь цикл делителей: проверяй делимость n только до целого квадратного корня включительно.
+def	Language: Python. Создай функцию test_reverse(fn) на assert, проверь пустую строку и два символа.
+def	Language: Python. Реализуй compress(xs), преобразующую соседние серии в список пар значение-количество.
+def	Language: Python. Напиши функцию dedup_words(words), сохраняющую первые вхождения строк.
+def	Language: Python. Напиши функцию range_safe(a,b), возвращающую включительный диапазон, а при a>b пустой список.
+def	Language: Python. Напиши функцию sum_by_key(rows,key), в которой отсутствующее поле равно нулю.
+#	Language: C++. Напиши функцию int countEven(const std::vector<int>& xs), которая считает чётные числа. Добавь необходимые стандартные include.
+#	Language: C++. Напиши int findFirst(const std::vector<int>& xs,int key): верни индекс первого совпадения или -1. Добавь необходимые include.
+#	Language: C++. Реализуй std::vector<int> rotateLeft(std::vector<int> xs), сохрани пустой массив. Используй стандартные заголовки.
+#	Language: C++. Напиши bool isSorted(const std::vector<int>& xs) для неубывающего порядка. Для пустого true.
+#	Language: C++. Напиши int countLetter(const std::string& s,char c). Выведи только код функции и include.
+#	Language: C++. Напиши int sumAbs(const std::vector<int>& xs) для небольших целых. Применяй std::abs.
+#	Language: C++. Напиши std::vector<int> negatives(const std::vector<int>& xs), сохрани дубликаты и порядок, добавь include.
+#	Language: C++. Исправь функцию std::string reverseWords(const std::string& s): слова должны изменить порядок, но символы слов не меняются.
+#	Language: C++. Реализуй int maxIndex(const std::vector<int>& xs), пустой массив выдаёт -1, при равенстве бери первый.
+#	Language: C++. Добавь тестовую функцию testClamp с assert для случая ниже минимума, выше максимума и внутри.
+#	Language: C++. Реализуй std::vector<int> interleave(const std::vector<int>& a,const std::vector<int>& b) без изменения входных массивов.
+#	Language: C++. Создай std::string uniqueAdjacent(const std::string& s) для удаления соседних повторов, добавь include.
+public	Language: Java. Класс Solution. Реализуй public static int countEven(int[] xs). Не добавляй main.
+public	Language: Java. Напиши public class Solution с методом public static int product(int[] xs), пустой массив даёт 1. Не добавляй main.
+public	Language: Java. Верни класс Solution с методом public static String trimEdges(String s) для простой обрезки пробелов. Без main.
+public	Language: Java. Реализуй public class Solution, метод public static int indexOf(int[] xs,int target) с результатом -1 при отсутствии.
+public	Language: Java. Напиши Solution.sumPositive(int[] xs), возвращающую сумму чисел >0. Метод public static, без main.
+public	Language: Java. Исправь метод public static int bitCount(int n) класса Solution для нулевого числа. Не добавляй main.
+public	Language: Java. Напиши класс Solution с методом public static boolean isSorted(int[] xs), допускай повторы. Не добавляй main.
+public	Language: Java. Напиши public class Solution с методом public static int maxValue(int[] xs). Для пустого массива верни 0.
+public	Language: Java. Напиши класс Solution с методом public static String joinWords(String[] words), разделитель один пробел. Не добавляй main.
+public	Language: Java. Реализуй класс Solution с методом public static int[] negate(int[] xs), не меняя входной массив.
+public	Language: Java. Напиши класс Solution с методом public static long sumOfSquares(int[] xs). Используй расширенное умножение long.
+public	Language: Java. Напиши класс Solution и тестовый метод public static void testSquare(), проверяющий квадрат 0, -2 и 3.
+#	Language: C++. Produce a complete Windows console program as one C++17 file, standard library only, with int main. Read an integer, print its absolute value.
+#	Language: C++. Напиши готовую программу C++17 с int main(): ввод n, вывести сумму первых n положительных целых. Один файл, стандартная библиотека.
+#	Language: C++. Complete C++17 source for an executable: read two floats, print their average. Include all headers and main.
+#	Language: C++. Нужен полный файл для сборки .exe: введи три целых и выведи наибольшее. Стандартный ввод и вывод.
+#	Language: C++. Write a single buildable standard C++17 program with main. Parse n integers and print how many are even.
+#	Language: C++. Полная консольная программа .exe на C++17, которая читает строку и печатает её в обратном порядке.
+#	Language: C++. Write a complete C++17 console program that reads n and prints n factorial for 0 through 12. Include main and headers.
+#	Language: C++. Печатай числа от a до b включительно. Сделай сборочный C++17 файл с int main(), без пользовательских заголовков.
+#	Language: C++. Single source executable: read two integer dimensions and print the perimeter of a rectangle. No external libraries.
+#	Language: C++. Нужен самодостаточный C++17 файл для .exe: читай строку из stdin и выведи число символов a.
+#	Language: C++. Buildable single-file C++17 console program, reads n integers and prints the minimum. Include int main and vector/iostream as needed.
+#	Language: C++. Полный main.cpp для сборки Windows exe. Прочитай n целых, выведи число отрицательных.
+public	Language: Java. Полный Main.java для запуска java -jar: без package. Напечатай Hello.
+import	Language: Java. Write one runnable Main.java, public class Main with main(String[] args), no package. Read two ints from System.in using Scanner and print the larger.
+public	Language: Java. Нужен запускаемый JAR: один файл Main.java, полностью квалифицируй Scanner в коде без import. Введи целое и напечатай его квадрат.
+import	Language: Java. Create one runnable Main.java with public class Main, using java.util.Scanner. Read an integer and print its square, no prompt.
+public	Language: Java. Напиши полный Main.java с public static void main(String[] args), без package и импортов. Выведи первые пять степеней двойки.
+import	Language: Java. With explicit imports, one Main.java, no package. Read a line via BufferedReader and print its lowercase text.
+public	Language: Java. Создай запускаемый JAR из одного Main.java без import. Прочитай одно целое через fully-qualified Scanner и напечатай чётное оно или нет.
+import	Language: Java. Full Java console source Main.java with imports and main. Read n integers via Scanner, print the sum of positive numbers.
+public	Language: Java. Без импортов и package: один Main.java с public class Main и корректным main. Используй args, выведи количество аргументов.
+import	Language: Java. Один файл Main.java для runnable JAR, используй import java.util.Scanner. Прочитай строку и выведи её в обратном порядке.
+public	Language: Java. Один Main.java, не используй import; public class Main и main(String[] args). Выведи таблицу умножения числа 2.
+import	Language: Java. Write fully buildable Main.java for JAR. Import Scanner, read two ints, print rectangle area, no prompts and no package.

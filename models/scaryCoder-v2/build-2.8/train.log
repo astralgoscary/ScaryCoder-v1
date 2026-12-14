@@ -1,0 +1,2 @@
+Base training {'first_token': 0, 'total': 50, 'cross_entropy': 10.267979621887207} development {'first_token': 0, 'total': 10, 'cross_entropy': 10.266698837280273}
+Trained training {'first_token': 40, 'total': 50, 'cross_entropy': 0.7755773067474365} development {'first_token': 8, 'total': 10, 'cross_entropy': 0.7230066061019897} scale 1

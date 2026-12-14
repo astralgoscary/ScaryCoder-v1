@@ -13,7 +13,7 @@ w.localStorage.setItem('scaryV1',JSON.stringify([
   {id:'old-file-2',chatId:'same-chat',lang:'Java',name:'Second.java',task:'second',code:'class Second {}'}
 ]))
 const evalScript=s=>w.eval(s)
-const sources=['engine.js','library-context.js','quality.js'].map(file=>fs.readFileSync(path.join(root,file),'utf8'))
+const sources=['engine.js','library-context.js','quality.js','minecraft-projects.js'].map(file=>fs.readFileSync(path.join(root,file),'utf8'))
 const script=[...w.document.querySelectorAll('script')].find(x=>!x.src)
 evalScript([...sources,script.textContent].join('\n;\n'))
 const sent=[]
@@ -48,7 +48,7 @@ const json=(prefix,s)=>JSON.parse(s.slice(prefix.length))
  const id=syntax.split('\n')[1]
  await emit('CHECKED '+JSON.stringify({id,ok:true,diagnostic:'Строка 1: ошибка'}))
  await firstCode
- const repairs=sent.filter(x=>x.startsWith('Language: Python. Исправь синтаксическую ошибку'))
+ const repairs=sent.filter(x=>x.startsWith('Language: Python. Исправь ошибку'))
  assert.equal(repairs.length,1)
  const repaired=emit('CODE def sample():\n    return 9')
  const good=sent.findLast(x=>x.startsWith('CHECK Python\n')).split('\n')[1]
@@ -61,7 +61,33 @@ const json=(prefix,s)=>JSON.parse(s.slice(prefix.length))
  await sleep(900)
  const last=json('WS EXPORT ',sent.filter(x=>x.startsWith('WS EXPORT ')).at(-1))
  assert(last.some(chat=>chat.files.some(f=>f.content==='def sample():\n    return 9')))
- assert.equal(sent.filter(x=>x.includes('Исправь синтаксическую ошибку')).length,1)
- console.log('Idea: bridge, workspace grouping and full export, live UTF-8, safe single repair, 56 library entries OK')
+ assert.equal(sent.filter(x=>x.includes('Исправь ошибку')).length,1)
+ w.confirm=()=>true
+ el('history').value='2';el('history').dispatchEvent(new w.Event('change'))
+ assert.equal(el('code').value,'class Second {}')
+ el('buildToken').value='local-test-token-1234567890-abcdefgh'
+ el('buildRemember').click()
+ assert(sent.includes('BUILD TOKEN local-test-token-1234567890-abcdefgh'))
+ assert.equal(el('buildToken').value,'')
+ await emit('BUILD CONFIG 1')
+ el('buildRun').click()
+ const build=json('BUILD REQUEST ',sent.findLast(x=>x.startsWith('BUILD REQUEST ')))
+ assert.deepEqual(build,{language:'Java',source:'class Second {}'})
+ await emit('BUILD STATUS Сборка готова.')
+ assert.equal(el('buildStatus').textContent,'Сборка готова.')
+ el('artifactMode').value='paper';el('task').value='Команда /hello';el('make').click()
+ assert(sent.some(x=>x.startsWith('RUN MC\nLanguage: Java.')&&x.includes('Paper Minecraft Java server 1.21.11')))
+ const java='package app.scarycoder.paper; public final class IdeaPlugin extends JavaPlugin { public void onEnable(){getCommand("hello");} }'
+ const when=emit('CODE '+java)
+ const check=sent.findLast(x=>x.startsWith('CHECK Java\n')).split('\n')[1]
+ await emit('CHECKED '+JSON.stringify({id:check,ok:true,diagnostic:''}))
+ await when
+ await sleep(850)
+ const project=json('WS EXPORT ',sent.filter(x=>x.startsWith('WS EXPORT ')).at(-1))
+ const artifacts=project.flatMap(g=>g.files)
+ assert(artifacts.some(f=>f.path.endsWith('/pom.xml')))
+ assert(artifacts.some(f=>f.path.endsWith('/plugin.yml')&&f.content.includes('hello:')))
+ assert(artifacts.some(f=>f.path.endsWith('/app/scarycoder/paper/IdeaPlugin.java')&&f.content===java))
+ console.log('Idea: workspace grouping/full export, live UTF-8, safe one-pass repair, 56 library cards, explicit build request and complete Paper scaffold OK')
  w.close()
 })().catch(e=>{console.error(e);w.close();process.exitCode=1})
