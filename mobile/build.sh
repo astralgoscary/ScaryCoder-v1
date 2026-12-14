@@ -7,7 +7,7 @@ tools="${BUILD_TOOLS:-$SDK/android-14}"
 jar="$SDK/android-34/android.jar"
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
-java -jar "$SDK/ecj.jar" -8 -proc:none -bootclasspath "$jar:$tools/core-lambda-stubs.jar" -d "$tmp" Main.java
+java -jar "$SDK/ecj.jar" -8 -proc:none -bootclasspath "$jar:$tools/core-lambda-stubs.jar" -d "$tmp" Main.java WorkspaceFiles.java SyntaxCheck.java
 "$tools/d8" --classpath "$tools/core-lambda-stubs.jar" --min-api 26 --lib "$jar" --output "$tmp" "$tmp"/app/scarycoder/studio/*.class
 manifest=AndroidManifest.xml
 if [[ ${PREVIEW:-0} == 1 ]]; then
@@ -17,10 +17,11 @@ fi
 "$tools/aapt" package -f -M "$manifest" -S res -A assets -I "$jar" -F "$tmp/raw.apk"
 zip -qj "$tmp/raw.apk" "$tmp/classes.dex"
 mkdir -p "$tmp/assets" "$tmp/lib/arm64-v8a"
-cp native/libcoder.so "$tmp/lib/arm64-v8a/"
+cp native/libcoder.so native/libscarysyntax.so "$tmp/lib/arm64-v8a/"
+cp native/THIRD-PARTY-SYNTAX.txt "$tmp/assets/"
 cp native/adapter-v2.bin "$tmp/assets/adapter.bin"
 for f in web algo convert filter filter-test; do : >"$tmp/assets/$f.bin"; done
-(cd "$tmp" && zip -q raw.apk lib/arm64-v8a/libcoder.so assets/*.bin)
+(cd "$tmp" && zip -q raw.apk lib/arm64-v8a/*.so assets/*.bin assets/THIRD-PARTY-SYNTAX.txt)
 "$tools/zipalign" -P 16 4 "$tmp/raw.apk" "$tmp/app.apk"
 "$tools/apksigner" sign --ks "$STORE" --ks-pass env:PASS --out "${OUTPUT_APK:-ScaryCoder.apk}" "$tmp/app.apk"
 "$tools/apksigner" verify --verbose "${OUTPUT_APK:-ScaryCoder.apk}"

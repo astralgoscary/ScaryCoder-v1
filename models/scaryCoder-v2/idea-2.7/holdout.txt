@@ -1,0 +1,12 @@
+Language: Python. Напиши функцию adjacent_increases(xs), которая считает соседние пары, где следующий элемент строго больше предыдущего. Для [] верни 0. Только код функции.
+Language: Python. Напиши count_overlaps(text, pattern), счётчик включающий перекрывающиеся вхождения. Пример: "aaaa" и "aa" дают 3. Пустой pattern даёт 0. Только код функции.
+Language: Python. Напиши running_max(xs), возвращающую накопительные максимумы. Примеры: [] → []; [-4,-6,-2] → [-4,-4,-2]. Не меняй исходный список.
+Language: Python. Напиши функцию is_rotation(a,b): верни True, если b получается циклическим сдвигом строки a. Две пустые строки считаются вращением. Только код.
+Language: C++. Напиши функцию int countRises(const std::vector<int>& xs), которая считает строго возрастающие соседние пары. Для пустого вектора 0. Нужны include, без main.
+Language: C++. Напиши int firstRepeat(const std::vector<int>& xs): при проходе слева направо верни значение, которое первым встретилось повторно; если повторов нет, -1. Включи заголовки, без main.
+Language: C++. Напиши int edgeSum(const std::vector<int>& xs): сумма первого и последнего элемента; один элемент считать один раз; пустой вектор даёт ноль. Включи заголовки, без main.
+Language: C++. Напиши bool allUnique(const std::vector<int>& xs), возвращающую true, если повторы отсутствуют; пустой вектор даёт true. Включи заголовки, не пиши main.
+Language: Java. Создай public class Solution и public static int countNonEmpty(String[] xs): считай непустые после trim строки, игнорируй null. Не добавляй main.
+Language: Java. Создай public class Solution и public static int sumOdd(int[] xs), сумма нечётных, включая отрицательные нечётные числа. Пустой массив даёт 0. Без main.
+Language: Java. Создай public class Solution и public static int firstBelow(int[] xs, int limit): индекс первого значения строго меньше limit, если его нет верни -1. Без main.
+Language: Java. Создай public class Solution и public static int[] clampAll(int[] xs,int lo,int hi): новый массив с ограничением каждого элемента диапазоном, вход не изменять. Без main.

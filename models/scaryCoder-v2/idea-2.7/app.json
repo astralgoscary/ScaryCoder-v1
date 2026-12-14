@@ -1,0 +1,216 @@
+{
+  "base": {
+    "passed": 8,
+    "plain_source": 0,
+    "total": 12,
+    "cases": [
+      {
+        "task": 1,
+        "language": "Python",
+        "passed": true,
+        "plain_source": false,
+        "fixed_imports": [],
+        "detail": ""
+      },
+      {
+        "task": 2,
+        "language": "Python",
+        "passed": true,
+        "plain_source": false,
+        "fixed_imports": [],
+        "detail": ""
+      },
+      {
+        "task": 3,
+        "language": "Python",
+        "passed": true,
+        "plain_source": false,
+        "fixed_imports": [],
+        "detail": ""
+      },
+      {
+        "task": 4,
+        "language": "Python",
+        "passed": false,
+        "plain_source": false,
+        "fixed_imports": [],
+        "detail": "Traceback (most recent call last):\n  File \"/tmp/tmpuea_hsza/check.py\", line 3, in <module>\n    assert is_rotation(\"\",\"\") is True; assert is_rotation(\"abc\",\"bca\") is True; assert is_rotation(\"ab\",\"xab\") is False; assert is_rotation(\"abc\",\"acb\") is False\n                                                                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+      },
+      {
+        "task": 5,
+        "language": "C++",
+        "passed": true,
+        "plain_source": false,
+        "fixed_imports": [
+          "std::size_t"
+        ],
+        "detail": ""
+      },
+      {
+        "task": 6,
+        "language": "C++",
+        "passed": true,
+        "plain_source": false,
+        "fixed_imports": [],
+        "detail": ""
+      },
+      {
+        "task": 7,
+        "language": "C++",
+        "passed": false,
+        "plain_source": false,
+        "fixed_imports": [],
+        "detail": "test: check.cpp:7: int main(): Assertion `edgeSum({6})==6' failed.\n"
+      },
+      {
+        "task": 8,
+        "language": "C++",
+        "passed": true,
+        "plain_source": false,
+        "fixed_imports": [],
+        "detail": ""
+      },
+      {
+        "task": 9,
+        "language": "Java",
+        "passed": true,
+        "plain_source": false,
+        "fixed_imports": [
+          "java.util.Arrays"
+        ],
+        "detail": ""
+      },
+      {
+        "task": 10,
+        "language": "Java",
+        "passed": false,
+        "plain_source": false,
+        "fixed_imports": [],
+        "detail": "Solution.java:3: error: cannot find symbol\n        return xs == null ? 0 : xs.stream().filter(x -> x % 2 != 0).sum();\n                                  ^\n  symbol:   method stream()\n  location: variable xs of type int[]\n1 error\n"
+      },
+      {
+        "task": 11,
+        "language": "Java",
+        "passed": true,
+        "plain_source": false,
+        "fixed_imports": [],
+        "detail": ""
+      },
+      {
+        "task": 12,
+        "language": "Java",
+        "passed": false,
+        "plain_source": false,
+        "fixed_imports": [],
+        "detail": "Exception in thread \"main\" java.lang.AssertionError\n\tat Checker.main(Checker.java:1)\n"
+      }
+    ]
+  },
+  "trained": {
+    "passed": 10,
+    "plain_source": 12,
+    "total": 12,
+    "cases": [
+      {
+        "task": 1,
+        "language": "Python",
+        "passed": true,
+        "plain_source": true,
+        "fixed_imports": [],
+        "detail": ""
+      },
+      {
+        "task": 2,
+        "language": "Python",
+        "passed": true,
+        "plain_source": true,
+        "fixed_imports": [],
+        "detail": ""
+      },
+      {
+        "task": 3,
+        "language": "Python",
+        "passed": true,
+        "plain_source": true,
+        "fixed_imports": [],
+        "detail": ""
+      },
+      {
+        "task": 4,
+        "language": "Python",
+        "passed": false,
+        "plain_source": true,
+        "fixed_imports": [],
+        "detail": "Traceback (most recent call last):\n  File \"/tmp/tmpaqywohy1/check.py\", line 3, in <module>\n    assert is_rotation(\"\",\"\") is True; assert is_rotation(\"abc\",\"bca\") is True; assert is_rotation(\"ab\",\"xab\") is False; assert is_rotation(\"abc\",\"acb\") is False\n                                                                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+      },
+      {
+        "task": 5,
+        "language": "C++",
+        "passed": true,
+        "plain_source": true,
+        "fixed_imports": [
+          "std::size_t"
+        ],
+        "detail": ""
+      },
+      {
+        "task": 6,
+        "language": "C++",
+        "passed": true,
+        "plain_source": true,
+        "fixed_imports": [],
+        "detail": ""
+      },
+      {
+        "task": 7,
+        "language": "C++",
+        "passed": false,
+        "plain_source": true,
+        "fixed_imports": [],
+        "detail": "test: check.cpp:7: int main(): Assertion `edgeSum({6})==6' failed.\n"
+      },
+      {
+        "task": 8,
+        "language": "C++",
+        "passed": true,
+        "plain_source": true,
+        "fixed_imports": [],
+        "detail": ""
+      },
+      {
+        "task": 9,
+        "language": "Java",
+        "passed": true,
+        "plain_source": true,
+        "fixed_imports": [
+          "java.util.Arrays"
+        ],
+        "detail": ""
+      },
+      {
+        "task": 10,
+        "language": "Java",
+        "passed": true,
+        "plain_source": true,
+        "fixed_imports": [],
+        "detail": ""
+      },
+      {
+        "task": 11,
+        "language": "Java",
+        "passed": true,
+        "plain_source": true,
+        "fixed_imports": [],
+        "detail": ""
+      },
+      {
+        "task": 12,
+        "language": "Java",
+        "passed": true,
+        "plain_source": true,
+        "fixed_imports": [],
+        "detail": ""
+      }
+    ]
+  }
+}

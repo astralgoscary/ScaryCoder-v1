@@ -1,0 +1,36 @@
+def	Language: Python. Напиши функцию group_parity(xs), которая разделяет числа на чётные и нечётные, сохраняя порядок.
+def	Language: Python. Исправь функцию average(xs), чтобы пустой список возвращал None вместо деления на ноль.
+def	Language: Python. Реализуй функцию flatten_once(xss), объединяющую вложенные списки ровно на один уровень.
+def	Language: Python. Напиши функцию palindrome(text), игнорирующую регистр и пробельные знаки.
+def	Language: Python. Напиши функцию count_words(text): слова разделены произвольными пробелами.
+def	Language: Python. Напиши чистую функцию merge_sorted(a,b), объединяющую два отсортированных списка с повторами.
+def	Language: Python. Исправь цикл делителей: проверяй делимость n только до целого квадратного корня включительно.
+def	Language: Python. Создай функцию test_reverse(fn) на assert, проверь пустую строку и два символа.
+def	Language: Python. Реализуй compress(xs), преобразующую соседние серии в список пар значение-количество.
+def	Language: Python. Напиши функцию dedup_words(words), сохраняющую первые вхождения строк.
+def	Language: Python. Напиши функцию range_safe(a,b), возвращающую включительный диапазон, а при a>b пустой список.
+def	Language: Python. Напиши функцию sum_by_key(rows,key), в которой отсутствующее поле равно нулю.
+#	Language: C++. Напиши функцию int countEven(const std::vector<int>& xs), которая считает чётные числа. Добавь необходимые стандартные include.
+#	Language: C++. Напиши int findFirst(const std::vector<int>& xs,int key): верни индекс первого совпадения или -1. Добавь необходимые include.
+#	Language: C++. Реализуй std::vector<int> rotateLeft(std::vector<int> xs), сохрани пустой массив. Используй стандартные заголовки.
+#	Language: C++. Напиши bool isSorted(const std::vector<int>& xs) для неубывающего порядка. Для пустого true.
+#	Language: C++. Напиши int countLetter(const std::string& s,char c). Выведи только код функции и include.
+#	Language: C++. Напиши int sumAbs(const std::vector<int>& xs) для небольших целых. Применяй std::abs.
+#	Language: C++. Напиши std::vector<int> negatives(const std::vector<int>& xs), сохрани дубликаты и порядок, добавь include.
+#	Language: C++. Исправь функцию std::string reverseWords(const std::string& s): слова должны изменить порядок, но символы слов не меняются.
+#	Language: C++. Реализуй int maxIndex(const std::vector<int>& xs), пустой массив выдаёт -1, при равенстве бери первый.
+#	Language: C++. Добавь тестовую функцию testClamp с assert для случая ниже минимума, выше максимума и внутри.
+#	Language: C++. Реализуй std::vector<int> interleave(const std::vector<int>& a,const std::vector<int>& b) без изменения входных массивов.
+#	Language: C++. Создай std::string uniqueAdjacent(const std::string& s) для удаления соседних повторов, добавь include.
+public	Language: Java. Класс Solution. Реализуй public static int countEven(int[] xs). Не добавляй main.
+public	Language: Java. Напиши public class Solution с методом public static int product(int[] xs), пустой массив даёт 1. Не добавляй main.
+public	Language: Java. Верни класс Solution с методом public static String trimEdges(String s) для простой обрезки пробелов. Без main.
+public	Language: Java. Реализуй public class Solution, метод public static int indexOf(int[] xs,int target) с результатом -1 при отсутствии.
+public	Language: Java. Напиши Solution.sumPositive(int[] xs), возвращающую сумму чисел >0. Метод public static, без main.
+public	Language: Java. Исправь метод public static int bitCount(int n) класса Solution для нулевого числа. Не добавляй main.
+public	Language: Java. Напиши класс Solution с методом public static boolean isSorted(int[] xs), допускай повторы. Не добавляй main.
+public	Language: Java. Напиши public class Solution с методом public static int maxValue(int[] xs). Для пустого массива верни 0.
+public	Language: Java. Напиши класс Solution с методом public static String joinWords(String[] words), разделитель один пробел. Не добавляй main.
+public	Language: Java. Реализуй класс Solution с методом public static int[] negate(int[] xs), не меняя входной массив.
+public	Language: Java. Напиши класс Solution с методом public static long sumOfSquares(int[] xs). Используй расширенное умножение long.
+public	Language: Java. Напиши класс Solution и тестовый метод public static void testSquare(), проверяющий квадрат 0, -2 и 3.

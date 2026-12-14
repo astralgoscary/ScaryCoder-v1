@@ -1,0 +1,27 @@
+:root{color-scheme:dark;--idea-bg:#101318;--idea-panel:#171c22;--idea-edge:#303741;--idea-ink:#edf2f6;--idea-muted:#a6b1c0;--idea-lime:#c6f46c;--idea-focus:#d3ff8a}
+body{background:var(--idea-bg)!important;color:var(--idea-ink);font-family:system-ui,sans-serif}
+#scenery{display:none}
+header{border-bottom:1px solid var(--idea-edge);background:#101318;gap:10px;height:auto;min-height:56px}
+header strong{color:var(--idea-ink);letter-spacing:.01em}
+#menu,#reset,#settings,#intro,#composer,article,aside,.chips button,.mine,#chat:not(:empty){
+ background:var(--idea-panel);border:1px solid var(--idea-edge);color:var(--idea-ink);box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;border-radius:12px}
+#menu,#reset,#settings,.chips button,#ideaToggle,#workspacePick,#workspaceSync,#workspaceClear,#libraryClose{border-radius:7px;color:var(--idea-ink);background:#222832;border:1px solid var(--idea-edge)}
+#composer:focus-within{border-color:var(--idea-lime);box-shadow:0 0 0 2px #c6f46230}
+#intro:before{background:var(--idea-lime)}
+#intro{color:var(--idea-muted)} #task::placeholder{color:var(--idea-muted)}
+#make,#stop{color:#171c0b;background:var(--idea-lime);border:1px solid var(--idea-lime);box-shadow:none}
+#drawer{background:#181e25;color:var(--idea-ink);box-shadow:0 0 0 200vw #080b10ac}
+#drawer select,#format,#code{background:#11171e;color:var(--idea-ink);border-color:var(--idea-edge)}
+article button,footer button,#repair{background:#252e39;color:var(--idea-ink);border-color:#455061}
+article button.active{background:var(--idea-lime);color:#172109}
+#ideaPanel,#libraryPanel,#workspaceBox{padding:13px;margin:12px 0;border:1px solid var(--idea-edge);background:var(--idea-panel);border-radius:9px}
+#ideaPanel .row,#libraryPanel .row{justify-content:space-between}
+#ideaPanel p,#workspaceBox small,#libraryPanel p,#workspaceState{color:var(--idea-muted);font-size:.86rem;line-height:1.45}
+#liveCode{border:1px solid var(--idea-edge);border-radius:7px;background:#0d1117;color:#dce4ed;min-height:72px;max-height:30vh;overflow:auto;padding:10px;white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.5 ui-monospace,monospace}
+#workspaceBox .row{flex-wrap:wrap;gap:6px}
+#ideaExamples button,#libraryToggle{color:var(--idea-lime);background:transparent;border:1px solid var(--idea-edge);border-radius:6px}
+#libraryItems{max-height:32vh;overflow:auto;padding-left:20px;color:var(--idea-muted)}
+#libraryItems li{margin-bottom:7px}
+#issue{background:#39301f!important;color:#ffdab0!important}
+:focus-visible{outline:2px solid var(--idea-focus);outline-offset:2px}
+@media(max-width:560px){header{padding:9px 11px} #ideaPanel,#libraryPanel{padding:10px} #reset{font-size:.8rem}}

@@ -92,17 +92,18 @@ article button.active{background:var(--lime)}
 .mine{background:#cef687a8}
 @media(prefers-reduced-transparency:reduce){#composer,article,aside,.chips button,#intro{background:#fcfff7;backdrop-filter:none}}
 </style>
+<link rel="stylesheet" href="idea.css">
 <div id="scenery"></div><header>
 <button id="menu" aria-label="История и настройки"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="2" y="3" width="20" height="18" rx="4"/><path d="M9 3v18"/></svg></button>
-<strong>ScaryCoder</strong><button id="reset">＋ Новый чат</button></header>
+<strong>ScaryCoder</strong><button id="ideaToggle" type="button" aria-expanded="false">Idea</button><button id="reset">＋ Новый чат</button></header>
 <aside id="drawer" hidden><div class="row"><strong>ScaryCoder</strong><button id="close" aria-label="Закрыть">×</button></div>
 <div id="modeWrap" hidden>
-<label for="mode">Режим работы</label><select id="mode"><option value="ai">scaryCoder-v2 · Python и JavaScript</option><option value="raw">Чистая Qwen</option><option value="fast">Быстрые шаблоны</option></select>
+<label for="mode">Режим работы</label><select id="mode"><option value="ai">scaryCoder-v2 · C++, Python, Java</option><option value="raw">Чистая Qwen</option><option value="fast">Быстрые шаблоны</option></select>
 <label><input type="checkbox" id="reuse" checked> Учитывать открытый код</label></div>
 <div id="choices">
 <label for="lang">Язык функции</label><select id="lang"></select>
 <label for="preset">Примеры задач</label><select id="preset"><option value="">Выбрать операцию</option></select></div>
-<label for="history">Мои файлы</label><select id="history"></select>
+<div id="workspaceBox" hidden><strong>Рабочая папка</strong><p id="workspaceState" role="status">Не выбрана</p><div class="row"><button id="workspacePick">Выбрать папку</button><button id="workspaceSync">Выгрузить весь код</button><button id="workspaceClear">Отключить</button></div><small>Все версии кода автоматически сохраняются в выделенную подпапку. Другие файлы не удаляются.</small></div><label for="history">Мои файлы</label><select id="history"></select>
 <button id="clear">Удалить чат и все файлы</button></aside>
 <main><section>
 <div class="hero">
@@ -124,7 +125,12 @@ article button.active{background:var(--lime)}
 <button id="stop" hidden>Стоп</button>
 <button id="make" aria-label="Отправить"><svg width="23" height="23" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2.2" stroke-linecap="round"><path d="M12 20V4M5 11l7-7 7 7"/></svg></button>
 </div></div>
-<div id="backend" role="status"></div><div class="chips" id="chips"></div>
+<div id="backend" role="status"></div>
+<section id="ideaPanel" hidden aria-label="Редактор Idea">
+<div class="row"><strong>Idea</strong><button id="libraryToggle" type="button">Справочник библиотек</button></div>
+<p id="ideaHint">Здесь виден код по мере генерации C++, Python и Java.</p><pre id="liveCode" aria-label="Код по мере генерации"></pre>
+<div id="ideaExamples" class="row"><button data-idea-lang="C++">C++ STL</button><button data-idea-lang="Python">Бот на Python</button><button data-idea-lang="Java">Плагин Minecraft</button></div></section>
+<section id="libraryPanel" hidden><div class="row"><strong>Библиотеки</strong><button id="libraryClose">Закрыть</button></div><p>Назови библиотеку в запросе, и ScaryCoder добавит нужную справку. Пакеты на телефон не устанавливаются.</p><ul id="libraryItems"></ul></section><div class="chips" id="chips"></div>
 <small id="intro"></small></section>
 <article id="result" hidden><div class="row"><span id="filename"></span><button id="copy">Копировать</button><button id="save">Сохранить</button></div>
 <div class="row" id="pane"><button id="view">Программа</button><button id="edit">Код</button></div>
@@ -132,10 +138,61 @@ article button.active{background:var(--lime)}
 <iframe id="preview" title="Предпросмотр приложения" sandbox="allow-scripts" hidden></iframe>
 <textarea id="code" aria-label="Редактор кода" spellcheck="false" autocorrect="off" autocapitalize="off" rows="12"></textarea>
 <footer><span id="lines"></span><span id="status" role="status"></span><button id="download">Скачать</button></footer></article></main>
-<script src="engine.js"></script><script>
+<script src="engine.js"></script><script src="library-context.js"></script><script src="quality.js"></script><script>
 const el=id=>document.getElementById(id),lang=el('lang'),task=el('task'),preset=el('preset'),editor=el('code'),files=el('history'),notice=t=>el('status').textContent=t
-let items=[],current=null,dirty=false,messages=[]
-try{items=JSON.parse(localStorage.scaryV1||'[]');messages=JSON.parse(localStorage.scaryChat||'[]')}catch{}
+let items=[],current=null,dirty=false,messages=[],chatId=''
+const makeId=()=>crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2)
+let wsLabel=null,wsTimer=null,checkTimer=null,serial=0
+const checks=new Map()
+const isCode=l=>['Python','C++','Java'].includes(l)
+try{items=JSON.parse(localStorage.scaryV1||'[]');messages=JSON.parse(localStorage.scaryChat||'[]');chatId=localStorage.scaryChatId||''}catch{}
+if(!Array.isArray(items))items=[]
+if(!Array.isArray(messages))messages=[]
+if(!chatId)chatId=makeId()
+function ensure(f){if(!f.id)f.id=makeId();if(!f.chatId)f.chatId='legacy';return f}
+items=items.filter(f=>f&&typeof f.code==='string').map(ensure)
+function filename(f,code=f.code){
+ const java=f.lang==='Java'&&code.match(/\bpublic\s+(?:(?:final|abstract)\s+)?(?:class|interface|enum|record)\s+([A-Za-z_][A-Za-z0-9_]*)/)
+ if(java)return java[1]+'.java'
+ const name=String(f.name||'source.txt').replace(/[^A-Za-z0-9_.-]/g,'_')
+ return /^[A-Za-z0-9_-]/.test(name)?name.slice(0,90):'source.txt'
+}
+function syncAll(manual=false){
+ if(!port)return
+ if(!wsLabel){if(manual)port.postMessage('WS PICK');return}
+ let batch=new Map(),size=0,large=0,nFiles=0
+ function flush(){if(nFiles)port.postMessage('WS EXPORT '+JSON.stringify([...batch.values()]));batch=new Map();size=0;nFiles=0}
+ for(const f of items){
+  ensure(f)
+  const code=f===current&&dirty?editor.value:f.code
+  const entry={id:f.chatId,files:[{path:'versions/'+f.id.replace(/[^A-Za-z0-9-]/g,'_')+'/'+filename(f,code),content:code}]}
+  const n=JSON.stringify(entry).length
+  if(n>500000){large++;continue}
+  if(size+n>500000||nFiles>=24)flush()
+  if(!batch.has(entry.id))batch.set(entry.id,{id:entry.id,files:[]})
+  batch.get(entry.id).files.push(entry.files[0]);size+=n;nFiles++
+ }
+ flush()
+ if(large)notice('Не выгружено слишком больших файлов: '+large)
+ if(manual&&!items.length)el('workspaceState').textContent=wsLabel+' · кодов пока нет'
+}
+function queueSync(){if(wsLabel){clearTimeout(wsTimer);wsTimer=setTimeout(()=>syncAll(),650)}}
+function checkNative(lang,code){
+ if(!port||!isCode(lang)||code.length>125000)return Promise.resolve(null)
+ const id=String(++serial)
+ return new Promise(resolve=>{
+  const timer=setTimeout(()=>{checks.delete(id);resolve(null)},7000)
+  checks.set(id,x=>{clearTimeout(timer);resolve(x.ok?x.diagnostic:null)})
+  port.postMessage('CHECK '+lang+'\n'+id+'\n'+code)
+ })
+}
+function checkEditor(){
+ clearTimeout(checkTimer)
+ if(!current||!isCode(current.lang))return
+ const f=current,code=editor.value
+ checkTimer=setTimeout(async()=>{const result=await checkNative(f.lang,code);if(f===current&&editor.value===code&&!waiting)reportError(result||'')},400)
+}
+function addFile(f){f.chatId=chatId;f.name=filename(f);items.unshift(ensure(f));openFile(f);persist()}
 for(const name of Object.keys(targets))lang.add(new Option(name,name))
 for(const [title] of recipes)preset.add(new Option(title,title))
 const welcome=location.hostname==='scarycoder.invalid'?'Я ScaryCoder. Опишите приложение, игру или функцию. Чтобы изменить готовую программу, напишите, что добавить.':'Что создадим? Я собираю мини-программы по шаблонам и пишу функции на 20 языках. Выберите пример или опишите задачу.'
@@ -160,7 +217,7 @@ function refresh(){
  items.forEach((f,i)=>files.add(new Option(f.lang+' · '+f.task.slice(0,42),i)))
 }
 function persist(){
- try{localStorage.scaryV1=JSON.stringify(items);return true}catch{notice('Не удалось записать историю. Скопируйте код.');return false}
+ queueSync();try{localStorage.scaryV1=JSON.stringify(items);localStorage.scaryChatId=chatId;return true}catch{notice('История приложения заполнена. Выгрузите код в рабочую папку.');return false}
 }
 function count(){el('lines').textContent='Строки · '+editor.value.split('\n').length+(dirty?' *':'')}
 function checkCode(){
@@ -212,10 +269,11 @@ function openFile(f){
  tab(!!f?.spec)
  document.querySelector('main').classList.toggle('split',!!f);el('result').hidden=!f
  for(const b of ['copy','save','download'])el(b).disabled=!f
+ checkEditor()
 }
 function proceed(){return !dirty||confirm('Закрыть несохранённые изменения?')}
 preset.onchange=()=>{if(preset.value){task.value=preset.value;task.focus();preset.value=''}}
-editor.oninput=()=>{dirty=true;count();reportError("")}
+editor.oninput=()=>{dirty=true;count();reportError("");checkEditor();queueSync()}
 files.onchange=()=>{if(files.value!==''&&proceed()){openFile(items[files.value]);say('Открыта версия «'+current.task+'». Дальше работаем с ней.')}files.value=''}
 let port=null,waiting=null
 const android=location.hostname==='scarycoder.invalid'
@@ -224,7 +282,7 @@ function showMode(){
  const ai=mode.value!=='fast'
  el('choices').hidden=ai;task.placeholder=ai?'Опишите программу или игру…':'Например, создай таймер на 5 минут…'
  el('options').hidden=!ai
- el('intro').textContent=({ai:'scaryCoder-v2 · Python и JavaScript',raw:'Qwen2.5-Coder 1.5B · без адаптеров',trial:'Qwen2.5-Coder · тестовый фильтр',fast:'Локальные шаблоны'})[mode.value]
+ el('intro').textContent=({ai:'scaryCoder-v2 · C++, Python, Java',raw:'Qwen2.5-Coder 1.5B · без адаптеров',trial:'Qwen2.5-Coder · тестовый фильтр',fast:'Локальные шаблоны'})[mode.value]
 }
 function lock(active){
  el('composer').classList.toggle('busy',active)
@@ -234,48 +292,85 @@ function lock(active){
  el('stop').hidden=!active
  for(const b of el('chips').children)b.disabled=active
 }
-el('stop').onclick=()=>{if(port&&waiting){port.postMessage('STOP');backend.textContent='Останавливаю…'}}
-function receive(e){
- if(typeof e.data==='string'&&e.data.startsWith('FILE ')){notice(e.data.slice(5));return}
- if(!waiting||typeof e.data!=='string')return
+
+function showIdea(on){el('ideaPanel').hidden=!on;el('ideaToggle').setAttribute('aria-expanded',String(on))}
+function resetLive(run){run.decoder=new TextDecoder();el('liveCode').textContent='';el('ideaHint').textContent=run.retry?'Исправляю синтаксис…':'Код появляется по мере генерации.'}
+el('stop').onclick=()=>{if(port&&waiting){waiting.stopped=true;port.postMessage('STOP');backend.textContent='Останавливаю…'}}
+async function receive(e){
  const value=e.data
- if(value.startsWith('STATUS ')){backend.textContent=value.slice(7);return}
- const {q,target}=waiting
- waiting=null;lock(false);backend.textContent=''
- if(!value.startsWith('CODE ')){say(value.replace(/^ERROR /,''));return}
- let code=value.slice(5).trim().replace(/^```[^\n]*\n/,'').split('```')[0].trim()
- if(!code){say('Пустой ответ. Попробуйте уточнить задачу.');return}
- const html=target==='HTML'
- // Remove an accidental repeated empty output element inside the final script.
- if(html)code=code.replace(/(["'])><output><\/output>(?=<\/script>)/gi,'$1;')
- const f={task:q,code,lang:target,name:html?'index.html':'Main.'+targets[target][0],neural:true}
- items.unshift(f);items.length=Math.min(30,items.length);openFile(f);persist()
- if(checkCode()){say('В черновике есть синтаксическая ошибка. Можно отправить её на исправление.');return}
- if(html&&!/<script[ >]/i.test(code)&&!/on(click|input)=/i.test(code)){
- say('В коде нет сценария для кнопок. Попробуйте добавить обработчики следующим сообщением или выберите «Быстрые шаблоны» в настройках.')
- return
+ if(typeof value!=='string')return
+ if(value.startsWith('FILE ')){notice(value.slice(5));return}
+ if(value.startsWith('CHECKED ')){
+  try{const x=JSON.parse(value.slice(8));const cb=checks.get(x.id);if(cb){checks.delete(x.id);cb(x)}}catch{}return
  }
- say('Создал черновик '+f.name+'. Проверьте код'+(html?' и нажмите «Программа» для запуска в изолированном окне.':'.')+' Могу внести изменения по следующему сообщению.')
+ if(value.startsWith('WORKSPACE ')){
+  try{const x=JSON.parse(value.slice(10)),changed=wsLabel!==(x.label||null);wsLabel=x.label||null
+      el('workspaceState').textContent=[wsLabel||'Не выбрана',x.status].filter(Boolean).join(' · ')
+      if((changed||x.status==='Папка выбрана')&&wsLabel)queueSync()}catch{}
+  return
+ }
+ if(!waiting)return
+ const run=waiting
+ if(value.startsWith('DELTA ')){
+  if(!run.stopped&&run.decoder)try{const box=el('liveCode');box.append(run.decoder.decode(Uint8Array.from(atob(value.slice(6)),x=>x.charCodeAt(0)),{stream:true}));box.scrollTop=box.scrollHeight}catch{}
+  return
+ }
+ if(value.startsWith('STATUS ')){backend.textContent=value.slice(7);return}
+ function finish(){waiting=null;lock(false);backend.textContent=''}
+ if(!value.startsWith('CODE ')){finish();say(value.replace(/^ERROR /,''));return}
+ let code=value.slice(5).trim()
+ const block=code.match(/^\x60{3}[^\n]*\n([\s\S]*?)(?:\n\x60{3}(?:\n|$)|$)/)
+ if(block)code=block[1].trim()
+ const adjusted=globalThis.ScaryQuality?.normalize(run.target,code);if(adjusted)code=adjusted.code
+ if(run.decoder){el('liveCode').textContent=code;el('ideaHint').textContent='Генерация завершена'}
+ if(!code){finish();say('Пустой ответ. Попробуйте уточнить задачу.');return}
+ const {q,target}=run
+ if(isCode(target)){
+  backend.textContent='Проверяю синтаксис…'
+  const issue=await checkNative(target,code)
+  if(waiting!==run)return
+  if(run.stopped){finish();say('Генерация остановлена.');return}
+  if(issue&&run.retry===0&&code.length<=6000){
+    run.retry=1;resetLive(run)
+    port.postMessage((run.special?'':'RUN RAW\n')+'Language: '+target+'. Исправь синтаксическую ошибку '+issue+' и верни весь исходный код, сохранив публичный интерфейс.\n'+code)
+    return
+  }
+  finish()
+  addFile({task:q,code,lang:target,name:'Main.'+targets[target][0],neural:true})
+  reportError(issue||'')
+  say(issue?'Ошибка осталась: '+issue:issue===null?'Код сохранён; синтаксис не проверен.':'Код сохранён. Синтаксис проверен, код не запускался.')
+  return
+ }
+ finish()
+ addFile({task:q,code,lang:target,name:target==='HTML'?'index.html':'Main.'+targets[target][0],neural:true})
+ const issue=checkCode();reportError(issue);say(issue?'В черновике есть синтаксическая ошибка.':'Черновик сохранён.')
 }
 function ask(q){
  if(!port){say('Модель ещё подключается. Повторите запрос через несколько секунд.');return}
  const lower=q.toLowerCase()
  const match=!q.startsWith('Исправь ошибку')&&Object.keys(targets).sort((a,b)=>b.length-a.length).find(l=>lower.split(/[^a-z+#]+/).includes(l.toLowerCase())&&l!=='R'&&l!=='C')
- const target=q.startsWith('Исправь ошибку')?el('format').value:match||(/питон|пайтон/.test(lower)?'Python':/джаваскрипт/.test(lower)?'JavaScript':el('format').value)
+ const target=q.startsWith('Исправь ошибку')?el('format').value:match||(/питон|пайтон/.test(lower)?'Python':/джаваскрипт/.test(lower)?'JavaScript':/си\s*плюс|с\+\+/.test(lower)?'C++':/java|джава|ява/.test(lower)?'Java':el('format').value)
  el('format').value=target
  const prior=current&&el('reuse').checked?'\nUpdate this existing code. Return the full new version:\n'+editor.value:''
- const prompt='Language: '+target+'. '+q+(target==='HTML'?' Create a compact interactive single page with working inline JavaScript. No external files.':'')+prior
- waiting={q,target};lock(true);backend.textContent='Готовлю модель… При первом запуске выберите скачанный файл GGUF.'
- const specialized=mode.value==='ai'&&(target==='Python'||target==='JavaScript')
- port.postMessage((specialized?'':'RUN RAW\n')+prompt)
+ const ref=globalThis.ScaryLibrary?.context(target,q)||''
+ const prompt='Language: '+target+'. '+q+(target==='HTML'?' Create a compact interactive single page with working inline JavaScript. No external files.':'')+
+   (ref?'\nLocal API reference (use only if relevant):\n'+ref.slice(0,1000):'')+prior
+ const special=mode.value==='ai'&&isCode(target)
+ waiting={q,target,special,retry:0,stopped:false}
+ if(isCode(target)){showIdea(true);resetLive(waiting)}
+ lock(true);backend.textContent='Готовлю модель. При первом запросе веса скачаются автоматически.'
+ port.postMessage((special?'':'RUN RAW\n')+prompt)
 }
 window.addEventListener('message',e=>{
  if(!android||port||e.data!=='SCARY_READY'||!e.ports.length||e.source!==null&&e.source!==window)return
  port=e.ports[0];port.onmessage=receive
  backend.textContent=''
+ port.postMessage('WS STATUS')
 })
 for(const name of ['HTML',...Object.keys(targets)])el('format').add(new Option(name==='HTML'?'Приложение / игра':name,name))
 el('modeWrap').hidden=!android
+el('workspaceBox').hidden=!android
+el('ideaToggle').hidden=!android
 mode.value=android?'ai':'fast'
 if(android)try{const saved=localStorage.getItem('sc_mode');if(['ai','raw','fast'].includes(saved))mode.value=saved}catch{}
 mode.onchange=()=>{showMode();if(android)try{localStorage.setItem('sc_mode',mode.value)}catch{}}
@@ -293,7 +388,7 @@ function submit(){
  if(mode.value!=='fast'){ask(q);return}
  try{
  const f=respond(q,current,lang.value)
- items.unshift(f);items.length=Math.min(items.length,30);openFile(f);persist()
+ addFile(f)
  say(f.spec?'Готово! «'+f.label+'» можно запустить прямо здесь. Попробуйте «Сделай фон синим» или «Назови “Мой проект”».':'Создан файл '+f.name+' · '+f.label+'. Скажите «Теперь на Java» для смены языка. Проверьте числа в примере.')
  }catch(e){say(e.message.startsWith('Не удалось')?'Уточните задачу. Могу создать калькулятор, список дел, таймер, счётчик, игру «Угадай число» или одну из 15 функций.':e.message)}
 }
@@ -310,7 +405,8 @@ el('save').onclick=()=>{
  if(persist()){dirty=false;count();notice('Изменения сохранены в этой версии')}
 }
 function reset(){
- messages=[];task.value='';render();openFile(null);el('reuse').checked=true
+ messages=[];chatId=makeId();task.value='';render();openFile(null);el('reuse').checked=true
+ try{localStorage.scaryChatId=chatId}catch{}
  try{localStorage.scaryChat='[]'}catch{}
 }
 el('reset').onclick=()=>{if(proceed())reset()}
@@ -325,6 +421,28 @@ el('download').onclick=()=>{
  const a=document.createElement('a')
  a.href=URL.createObjectURL(new Blob([editor.value],{type:'text/plain;charset=utf-8'}))
  a.download=current.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
+}
+el('ideaToggle').onclick=()=>showIdea(el('ideaPanel').hidden)
+el('workspacePick').onclick=()=>port?.postMessage('WS PICK')
+el('workspaceSync').onclick=()=>syncAll(true)
+el('workspaceClear').onclick=()=>port?.postMessage('WS CLEAR')
+el('libraryToggle').onclick=()=>{
+ const panel=el('libraryPanel');panel.hidden=!panel.hidden
+ if(panel.hidden)return
+ const list=el('libraryItems');list.replaceChildren()
+ for(const item of (globalThis.ScaryLibrary?.entries||[])){
+  const li=document.createElement('li')
+  li.textContent=String(item.name||item.title||item.id||'')+' · '+String(item.language||item.lang||'')
+  list.append(li)
+ }
+}
+el('libraryClose').onclick=()=>el('libraryPanel').hidden=true
+for(const b of el('ideaExamples').querySelectorAll('[data-idea-lang]'))b.onclick=()=>{
+ const l=b.dataset.ideaLang;el('format').value=l
+ task.value=({'C++':'Напиши утилиту C++17 для подсчёта строк и слов в файле. Используй STL.',
+ Python:'Напиши Telegram-бота на Python: команда /start и токен из переменной окружения.',
+ Java:'Напиши плагин Paper на Java с командой /hello и примером plugin.yml.'})[l]
+ task.focus()
 }
 const drawer=el('drawer')
 el('settings').onclick=el('menu').onclick=()=>{drawer.hidden=false}
