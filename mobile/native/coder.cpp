@@ -15,7 +15,7 @@ struct Engine {
  const llama_vocab* vocab;
  int dim,n;
  struct Row{int id;vector<float> w;};
- vector<Row> adapter,web,algo,units,filter;
+ vector<Row> adapter,web,algo,units,filter,filterTest,noAdapter;
  Engine(const string& path,const string& weights){
   llama_backend_init();
   auto mp=llama_model_default_params();
@@ -32,6 +32,7 @@ struct Engine {
   if(!weights.empty())load(weights.substr(0,weights.find_last_of('/')+1)+"algo.bin",algo);
   if(!weights.empty())load(weights.substr(0,weights.find_last_of('/')+1)+"filter.bin",filter);
   if(!weights.empty())load(weights.substr(0,weights.find_last_of('/')+1)+"web.bin",web);
+  if(!weights.empty())load(weights.substr(0,weights.find_last_of('/')+1)+"filter-test.bin",filterTest);
  }
  void load(string weights,vector<Row>& output){
   ifstream in(weights,ios::binary);
@@ -58,10 +59,10 @@ struct Engine {
  void decode(int* ids,int len){
   if(llama_decode(ctx,llama_batch_get_one(ids,len)))throw runtime_error("Ошибка генерации");
  }
- string run(string input,ostream* training=nullptr,string prefix=""){
+ string run(string input,ostream* training=nullptr,string prefix="",int mode=0){
   llama_kv_self_clear(ctx);
-  bool html=input.rfind("Language: HTML.",0)==0&&!web.empty();
-  bool function=(input.rfind("Language: Python.",0)==0||input.rfind("Language: JavaScript.",0)==0)
+  bool html=mode!=1&&input.rfind("Language: HTML.",0)==0&&!web.empty();
+  bool function=mode!=1&&(input.rfind("Language: Python.",0)==0||input.rfind("Language: JavaScript.",0)==0)
     && (input.find("функц")!=string::npos||input.find("Функц")!=string::npos||input.find("function")!=string::npos)&&!algo.empty();
   bool conversion=false;
   if(html&&!units.empty()){
@@ -79,7 +80,8 @@ struct Engine {
     if(request.find(word)!=string::npos){useFilter=true;break;}
    }
   }
-  auto& delta=conversion?units:html?web:useFilter?filter:function?algo:adapter;
+  auto& delta=mode==1?noAdapter:conversion?units:html?web:useFilter?
+   (mode==2&&!filterTest.empty()?filterTest:filter):function?algo:adapter;
   auto ids=prompt(input);
   if(!prefix.empty()){
    auto forced=encode(prefix);ids.insert(ids.end(),forced.begin(),forced.end());
@@ -138,7 +140,7 @@ struct Engine {
   if(!stopped&&html&&prefix.empty()&&result.find("<script")==string::npos&&result.find("<button")!=string::npos){
    size_t end=result.find("</output>");
    if(end==string::npos)end=result.find("</button>");
-   if(end<500)return run(input,nullptr,result.substr(0,end+9)+"<script>");
+   if(end<500)return run(input,nullptr,result.substr(0,end+9)+"<script>",mode);
   }
   return stopped?"":result;
  }
@@ -161,15 +163,15 @@ int main(int argc,char**argv){
 #include <jni.h>
 static Engine* engine=nullptr;
 extern "C" JNIEXPORT void JNICALL Java_app_scarycoder_studio_Main_cancel(JNIEnv*,jclass){stopped=true;}
-extern "C" JNIEXPORT jbyteArray JNICALL Java_app_scarycoder_studio_Main_infer(JNIEnv* env,jclass,jstring path,jbyteArray input){
- stopped=false;
+extern "C" JNIEXPORT void JNICALL Java_app_scarycoder_studio_Main_resetCancel(JNIEnv*,jclass){stopped=false;}
+extern "C" JNIEXPORT jbyteArray JNICALL Java_app_scarycoder_studio_Main_infer(JNIEnv* env,jclass,jstring path,jbyteArray input,jint mode){
  string buffer(env->GetArrayLength(input),' ');
  env->GetByteArrayRegion(input,0,buffer.size(),(jbyte*)buffer.data());
  const char* p=env->GetStringUTFChars(path,nullptr);string dir(p);env->ReleaseStringUTFChars(path,p);
  string answer;
  try{
   if(!engine)engine=new Engine(dir+"/coder.gguf",dir+"/adapter.bin");
-  answer=engine->run(buffer);
+  answer=engine->run(buffer,nullptr,"",mode);
  }catch(const exception& ex){answer=string("ERROR ")+ex.what();}
  auto a=env->NewByteArray(answer.size());
  if(a)env->SetByteArrayRegion(a,0,answer.size(),(jbyte*)answer.data());

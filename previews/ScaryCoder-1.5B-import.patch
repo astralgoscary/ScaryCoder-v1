@@ -1,0 +1,302 @@
+From f8b76ebe75d4db7411574cf0451b669b6671d365 Mon Sep 17 00:00:00 2001
+From: ScaryCoder tooling <scarycoder-preview@users.noreply.github.com>
+Date: Mon, 14 Dec 2026 10:31:08 -0500
+Subject: [PATCH] Add offline import for optional Qwen 1.5B preview
+
+---
+ README.md                | 28 ++++--------------
+ mobile/Main.java         | 61 +++++++++++++++++++++++++++++++++++++++-
+ mobile/README.md         | 53 +---------------------------------
+ mobile/assets/index.html | 14 ++++-----
+ mobile/build.sh          |  9 ++----
+ 5 files changed, 77 insertions(+), 88 deletions(-)
+
+diff --git a/README.md b/README.md
+index 00b1e35..689a456 100644
+--- a/README.md
++++ b/README.md
+@@ -1,24 +1,8 @@
+-# ScaryCoder v1 · 2.5
++# ScaryCoder 2.5 · 1.5B Preview
++Отдельное Android-приложение (ARM64, Android 8+) для Qwen2.5-Coder 1.5B Instruct. Оно не заменяет обычный ScaryCoder или Preview 0.5B. В APK нет модели и доступа к интернету.
+ 
+-ScaryCoder — локальный помощник для программирования на Android. Приложение работает без ключа API и разрешения на интернет. Модель Qwen2.5-Coder 0.5B Instruct работает офлайн. В настройках доступны штатные адаптеры, чистая модель и экспериментальный фильтр.
++1. Скачайте [точный Q4_K_M GGUF](https://huggingface.co/Qwen/Qwen2.5-Coder-1.5B-Instruct-GGUF/resolve/main/qwen2.5-coder-1.5b-instruct-q4_k_m.gguf).
++2. Запустите приложение, отправьте короткий запрос и выберите файл в системном окне.
++3. После проверки SHA-256 и копирования отправьте запрос повторно. На время импорта нужно место для второй копии GGUF. Если процесс генерации завершается из-за памяти, используйте версию 0.5B.
+ 
+-<img src="docs/screen.png" width="290" alt="Стартовый экран ScaryCoder">
+-
+-## Запуск
+-
+-1. Откройте [раздел Releases](https://github.com/astralgoscary/ScaryCoder-v1/releases). Для Android 8+ с процессором ARM64 используйте подписанный APK. Оставьте около 1,5 ГБ для установки и распаковки.
+-2. Выберите «Приложение / игра» и опишите задачу. Для первого теста подойдёт «Сделай счётчик нажатий с кнопкой плюс один».
+-3. Проверьте полученный код. Для HTML доступен предпросмотр по кнопке «Программа». Экспортируйте файл через «Сохранить как…».
+-
+-Веб-редактор использует шаблоны. Локальную веб-версию можно запустить из корня проекта командой `python3 -m http.server 3000 --bind 127.0.0.1 -d mobile/assets`.
+-
+-## Состав проекта
+-
+-- [Инструкция по сборке](mobile/README.md) описывает Android SDK, получение и проверку весов и подпись приложения.
+-- [Исходники и обучение](mobile/native) содержат код для llama.cpp, примеры и адаптеры. Веса GGUF загружаются отдельно при сборке.
+-- [Результаты проверки](tests/README.md) включают ограничения и сравнение версий.
+-- Лицензии библиотек и модели доступны в [LLAMA-LICENSE.txt](mobile/assets/LLAMA-LICENSE.txt) и [QWEN-LICENSE.txt](mobile/assets/QWEN-LICENSE.txt).
+-
+-Модель рассчитана на небольшие программы. Она может ошибаться или обрывать длинные ответы. Просматривайте результаты перед запуском. Тесты этой сборки проводились на Linux и в браузере. Проверка на физическом устройстве ещё нужна.
+-
+-[Режимы и проверка версии 2.5](tests/MODES.md).
++Эта сборка использует чистую модель. Обученный фильтр проверялся отдельно на Linux и не включён. Для сборки нужны Build Tools 35+, Android SDK 34, JDK 21, ECJ, zip и ключ подписи. Установите `SDK`, `BUILD_TOOLS`, `STORE`, `PASS`, `PREVIEW=1` и при необходимости `OUTPUT_APK`; запустите `bash mobile/build.sh`. Ключ и пароль не входят в исходники.
+diff --git a/mobile/Main.java b/mobile/Main.java
+index 0a8988b..8824d44 100644
+--- a/mobile/Main.java
++++ b/mobile/Main.java
+@@ -5,6 +5,8 @@ import android.os.Bundle;
+ import android.net.Uri;
+ import android.webkit.*;
+ import java.io.*;
++import java.security.MessageDigest;
++import java.util.Locale;
+ import java.nio.charset.StandardCharsets;
+ import java.util.concurrent.ExecutorService;
+ import java.util.concurrent.Executors;
+@@ -15,6 +17,9 @@ public class Main extends Activity {
+     static final ExecutorService worker=Executors.newSingleThreadExecutor();
+     static final AtomicBoolean busy=new AtomicBoolean();
+     static volatile boolean ready;
++    static final long MODEL_BYTES=1117320768L;
++    static final String MODEL_SHA="cc324af070c2ecbfd324a30884d2f951a7ff756aba85cb811a6ec436933bb046";
++    private boolean pickerOpen;
+     volatile boolean cancelled;
+     WebView web;
+     WebMessagePort port;
+@@ -50,8 +55,60 @@ public class Main extends Activity {
+         try{startActivityForResult(intent,7);}
+         catch(Exception e){export=null;send("FILE Нет приложения для сохранения");}
+     }
++    private boolean modelImported(){
++        return new File(getFilesDir(),"coder.gguf").length()==MODEL_BYTES;
++    }
++    private void pickModel(){
++        if(pickerOpen)return;
++        Intent intent=new Intent(Intent.ACTION_OPEN_DOCUMENT);
++        intent.addCategory(Intent.CATEGORY_OPENABLE);
++        intent.setType("*/*");
++        try{
++            startActivityForResult(intent,8);
++            pickerOpen=true;
++            send("ERROR Выберите официальный файл Qwen2.5-Coder 1.5B Instruct Q4_K_M (.gguf).");
++        }catch(Exception e){send("ERROR Не удалось открыть выбор файла.");}
++    }
++    private void importModel(Uri uri){
++        if(!busy.compareAndSet(false,true)){send("FILE Приложение занято. Выберите файл позже.");return;}
++        send("FILE Проверяю и копирую модель. Дождитесь сообщения о завершении.");
++        worker.execute(()->{
++            File tmp=new File(getFilesDir(),"coder-import.tmp");
++            try {
++                MessageDigest hash=MessageDigest.getInstance("SHA-256");
++                long written=0;
++                try(InputStream in=getContentResolver().openInputStream(uri);
++                    FileOutputStream out=new FileOutputStream(tmp)){
++                    if(in==null)throw new IOException();
++                    byte[] buffer=new byte[512*1024];
++                    int n;
++                    while((n=in.read(buffer))!=-1){
++                        if(n==0)continue;
++                        written+=n;
++                        if(written>MODEL_BYTES)throw new IllegalArgumentException();
++                        hash.update(buffer,0,n);
++                        out.write(buffer,0,n);
++                    }
++                    out.getFD().sync();
++                }
++                StringBuilder hex=new StringBuilder();
++                for(byte b:hash.digest())hex.append(String.format(Locale.ROOT,"%02x",b&0xff));
++                if(written!=MODEL_BYTES||!MODEL_SHA.equals(hex.toString()))throw new IllegalArgumentException();
++                if(!tmp.renameTo(new File(getFilesDir(),"coder.gguf")))throw new IOException();
++                send("FILE Модель импортирована. Отправьте запрос ещё раз.");
++            }catch(IllegalArgumentException e){
++                send("FILE Это другой или неполный GGUF. Скачайте точный файл Qwen 1.5B Q4_K_M.");
++            }catch(Exception e){send("FILE Не удалось скопировать модель. Проверьте свободное место.");}
++            finally{tmp.delete();busy.set(false);}
++        });
++    }
+     protected void onActivityResult(int request,int result,Intent data){
+         super.onActivityResult(request,result,data);
++        if(request==8){
++            pickerOpen=false;
++            if(result==RESULT_OK&&data!=null&&data.getData()!=null)importModel(data.getData());
++            return;
++        }
+         if(request!=7)return;
+         final byte[] bytes=export;
+         export=null;
+@@ -75,13 +132,15 @@ public class Main extends Activity {
+         final int mode=text.startsWith("RUN RAW\n")?1:text.startsWith("RUN TEST\n")?2:0;
+         final String prompt=mode==0?text:text.substring(text.indexOf('\n')+1);
+         if(prompt.length()>16000){send("ERROR Сократите запрос или отключите передачу открытого кода.");return;}
++        if(busy.get()){send("ERROR Модель занята или импортируется.");return;}
++        if(!ready&&!modelImported()){pickModel();return;}
+         if(!busy.compareAndSet(false,true)){send("ERROR Модель занята");return;}
+         cancelled=false;
+         worker.execute(()->{
+             try{
+                 if(!ready){
+                     System.loadLibrary("coder");
+-                    prepare("coder.gguf",491400064L);
++                    if(!modelImported())throw new IOException();
+                     prepare("adapter.bin",0);
+                     prepare("web.bin",0);
+                     prepare("algo.bin",0);
+diff --git a/mobile/README.md b/mobile/README.md
+index 7730abd..aea13c2 100644
+--- a/mobile/README.md
++++ b/mobile/README.md
+@@ -1,52 +1 @@
+-# ScaryCoder 2.5
+-
+-Android 8+ arm64-v8a, актуальный Android System WebView. Установите подписанный APK.
+-Оставьте около 1,5 ГБ места на установку и распаковку. При первом запросе веса копируются
+-во внутреннее хранилище. На слабом устройстве возможны задержки или нехватка памяти.
+-Доступ к интернету не запрашивается.
+-
+-Выберите «Приложение / игра» или язык функции. Напишите «Сделай счётчик нажатий с кнопкой плюс один».
+-Нажмите стрелку, затем проверьте код. Кнопка «Программа» запускает HTML в iframe без доступа
+-к хранилищу приложения. Возможны зависания и ошибки сгенерированного кода.
+-При синтаксической ошибке обычного JS можно отправить её вместе с кодом на исправление.
+-Успех не гарантирован. Сохранить как… открывает системный выбор места записи.
+-В настройках можно отключить передачу открытого кода следующему запросу или перейти на шаблоны.
+-История хранит до 30 версий на устройстве и 40 сообщений. Делайте копии важных файлов.
+-
+-Веб-версия для Safari и ПК использует локальные шаблоны. Откройте
+-размещённые по HTTPS файлы из assets и в Safari выберите «Поделиться» → «На экран Домой».
+-Для локального запуска из каталога mobile выполните python3 -m http.server 8000 --bind 127.0.0.1 -d assets.
+-
+-## Модель и обучение
+-
+-Qwen2.5-Coder 0.5B Instruct Q4_K_M. GGUF включён в APK. Для сборки из исходников извлеките
+-unzip -p ScaryCoder-2.4.apk assets/coder.gguf > coder.gguf
+-или загрузите https://huggingface.co/Qwen/Qwen2.5-Coder-0.5B-Instruct-GGUF/resolve/main/qwen2.5-coder-0.5b-instruct-q4_k_m.gguf
+-SHA256 1d9614638d18024d0fbb36575a15f1302a3adf044df10345688ec4f6e1c4ff32
+-
+-Базовые веса заморожены. Поверх нормализованных скрытых состояний обучены разреженные
+-линейные поправки к логитам. adapter.bin задаёт начало ответа, web.bin применяется на каждом
+-шаге для HTML, algo.bin для функций Python и JS, convert.bin для ряда конвертеров.
+-Для запросов о нулях и границах знака чисел в функциях Python и JS предусмотрен отдельный filter.bin.
+-Подбор адаптера эвристический. Контекст 2048 токенов, до 1400 на запрос и до 768 на ответ
+-в пределах контекста. Длинные ответы могут обрываться. Некоторые проверки проводились на
+-близких к обучению примерах. Тесты не являются независимым бенчмарком.
+-
+-Для переобучения на Linux нужны g++, Python 3 с NumPy, Ninja, CMake 3.31, curl и Android NDK r27c.
+-Задайте абсолютные пути MODEL и NDK через export. Запустите bash native/rebuild.sh.
+-Скрипт получает llama.cpp b5046, вносит изменение для одновременного доступа к скрытым
+-состояниям и логитам, собирает рантайм и обновляет пять файлов адаптеров. При изменении
+-количества примеров исправьте индексы разделения и проверки количества в train.py и tune*.py.
+-Код сборки и отдельные этапы обучения проверены по частям.
+-Лицензии Qwen и llama.cpp в assets. Дополнительная информация в native.
+-
+-Для сборки APK используйте `bash build.sh`. Нужны JDK 21, zip, Build Tools 35 или новее и переменные окружения
+-SDK (каталог с android-34/android.jar и ecj.jar 3.37.0), BUILD_TOOLS (папка инструментов),
+-MODEL, STORE (путь к личному хранилищу подписи), PASS (пароль).
+-При смене ключа подписи потребуется удалить старую сборку после экспорта данных.
+-
+-## Режимы и тестовая установка
+-
+-Режим «Чистая Qwen» выключает все адаптеры для этого запроса. По умолчанию остаётся штатный режим. Тестовый фильтр заменяет поправку только в запросах Python/JavaScript, которые попадают в прежнюю категорию фильтрации. Сравнение см. в `tests/MODES.md`.
+-
+-Для установки рядом с обычным ScaryCoder запустите сборку с `PREVIEW=1`: идентификатор будет `app.scarycoder.studio.preview`, данные двух приложений не смешиваются. Preview не обновляет обычный ScaryCoder и не переносит его историю. Для обновления установленной основной версии используйте исходный ключ подписи в вашей среде. `OUTPUT_APK` позволяет задать имя файла.
++См. [инструкцию импорта и сборки](../README.md). Модель выбирается через системный диалог Android и проверяется по хешу; приложение не скачивает веса само.
+diff --git a/mobile/assets/index.html b/mobile/assets/index.html
+index 1ea19da..c2c1397 100644
+--- a/mobile/assets/index.html
++++ b/mobile/assets/index.html
+@@ -97,7 +97,7 @@ article button.active{background:var(--lime)}
+ <strong>ScaryCoder</strong><button id="reset">＋ Новый чат</button></header>
+ <aside id="drawer" hidden><div class="row"><strong>ScaryCoder</strong><button id="close" aria-label="Закрыть">×</button></div>
+ <div id="modeWrap" hidden>
+-<label for="mode">Режим работы</label><select id="mode"><option value="ai">Qwen с адаптерами</option><option value="raw">Чистая Qwen</option><option value="trial">Qwen с тестовым фильтром</option><option value="fast">Быстрые шаблоны</option></select>
++<label for="mode">Режим работы</label><select id="mode"><option value="raw">Чистая Qwen</option><option value="fast">Быстрые шаблоны</option></select>
+ <label><input type="checkbox" id="reuse" checked> Учитывать открытый код</label></div>
+ <div id="choices">
+ <label for="lang">Язык функции</label><select id="lang"></select>
+@@ -189,7 +189,7 @@ el('repair').onclick=()=>{
+  if(waiting||!current)return
+  const q='Исправь ошибку в коде: '+el('problem').textContent
+  el('reuse').checked=true
+- mode.value='ai';showMode()
++ mode.value='raw';showMode()
+  el('format').value=current.lang
+  say(q,'mine');ask(q)
+ }
+@@ -224,7 +224,7 @@ function showMode(){
+  const ai=mode.value!=='fast'
+  el('choices').hidden=ai;task.placeholder=ai?'Опишите программу или игру…':'Например, создай таймер на 5 минут…'
+  el('options').hidden=!ai
+- el('intro').textContent=({ai:'Qwen2.5-Coder · штатные адаптеры',raw:'Qwen2.5-Coder · без адаптеров',trial:'Qwen2.5-Coder · тестовый фильтр',fast:'Локальные шаблоны'})[mode.value]
++ el('intro').textContent=({ai:'Qwen2.5-Coder · штатные адаптеры',raw:'Qwen2.5-Coder 1.5B · без адаптеров',trial:'Qwen2.5-Coder · тестовый фильтр',fast:'Локальные шаблоны'})[mode.value]
+ }
+ function lock(active){
+  el('composer').classList.toggle('busy',active)
+@@ -265,7 +265,7 @@ function ask(q){
+  el('format').value=target
+  const prior=current&&el('reuse').checked?'\nUpdate this existing code. Return the full new version:\n'+editor.value:''
+  const prompt='Language: '+target+'. '+q+(target==='HTML'?' Create a compact interactive single page with working inline JavaScript. No external files.':'')+prior
+- waiting={q,target};lock(true);backend.textContent='Загружаю модель… При первом запуске понадобится около 500 МБ свободного места.'
++ waiting={q,target};lock(true);backend.textContent='Готовлю модель… При первом запуске выберите скачанный файл GGUF.'
+  port.postMessage((mode.value==='raw'?'RUN RAW\n':mode.value==='trial'?'RUN TEST\n':'')+prompt)
+ }
+ window.addEventListener('message',e=>{
+@@ -275,8 +275,8 @@ window.addEventListener('message',e=>{
+ })
+ for(const name of ['HTML',...Object.keys(targets)])el('format').add(new Option(name==='HTML'?'Приложение / игра':name,name))
+ el('modeWrap').hidden=!android
+-mode.value=android?'ai':'fast'
+-if(android)try{const saved=localStorage.getItem('sc_mode');if(['ai','raw','trial','fast'].includes(saved))mode.value=saved}catch{}
++mode.value=android?'raw':'fast'
++if(android)try{const saved=localStorage.getItem('sc_mode');if(['raw','fast'].includes(saved))mode.value=saved}catch{}
+ mode.onchange=()=>{showMode();if(android)try{localStorage.setItem('sc_mode',mode.value)}catch{}}
+ showMode()
+ 
+@@ -286,7 +286,7 @@ function submit(){
+  if(!q||!proceed())return
+  say(q,'mine');task.value=''
+  if(/ты (?:какая |что за )?модель|какую модель|кто ты|ты кто|какая.{0,20}модел|какой.{0,20}модел|что (?:ты )?за модел|как тебя зовут|название модели|what model|who are you|ты какая нейросеть/i.test(q)){
+-  say(android&&mode.value!=='fast'?'ScaryCoder использует Qwen2.5-Coder 0.5B Instruct на устройстве. Текущий режим: '+mode.selectedOptions[0].text+'.':'Сейчас ScaryCoder использует локальные шаблоны.')
++  say(android&&mode.value!=='fast'?'ScaryCoder использует Qwen2.5-Coder 1.5B Instruct на устройстве. Текущий режим: '+mode.selectedOptions[0].text+'.':'Сейчас ScaryCoder использует локальные шаблоны.')
+   return
+  }
+  if(mode.value!=='fast'){ask(q);return}
+diff --git a/mobile/build.sh b/mobile/build.sh
+index a027096..368cfc9 100644
+--- a/mobile/build.sh
++++ b/mobile/build.sh
+@@ -3,8 +3,6 @@ set -eu
+ cd "$(dirname "$0")"
+ : "${SDK:?set SDK directory}" "${STORE:?set keystore path}" "${PASS:?set keystore password}"
+ export PASS
+-: "${MODEL:?set path to Qwen GGUF}"
+-echo "1d9614638d18024d0fbb36575a15f1302a3adf044df10345688ec4f6e1c4ff32  $MODEL" | sha256sum --check
+ tools="${BUILD_TOOLS:-$SDK/android-14}"
+ jar="$SDK/android-34/android.jar"
+ tmp=$(mktemp -d)
+@@ -14,15 +12,14 @@ java -jar "$SDK/ecj.jar" -8 -proc:none -bootclasspath "$jar:$tools/core-lambda-s
+ manifest=AndroidManifest.xml
+ if [[ ${PREVIEW:-0} == 1 ]]; then
+   manifest="$tmp/AndroidManifest.xml"
+-  sed 's/package="app.scarycoder.studio"/package="app.scarycoder.studio.preview"/;s/android:label="ScaryCoder"/android:label="ScaryCoder Preview"/' AndroidManifest.xml >"$manifest"
++  sed 's/package="app.scarycoder.studio"/package="app.scarycoder.studio.coder15"/;s/android:label="ScaryCoder"/android:label="ScaryCoder 1.5B Preview"/' AndroidManifest.xml >"$manifest"
+ fi
+ "$tools/aapt" package -f -M "$manifest" -S res -A assets -I "$jar" -F "$tmp/raw.apk"
+ zip -qj "$tmp/raw.apk" "$tmp/classes.dex"
+ mkdir -p "$tmp/assets" "$tmp/lib/arm64-v8a"
+ cp native/libcoder.so "$tmp/lib/arm64-v8a/"
+-cp native/{web,adapter,algo,convert,filter,filter-test}.bin "$tmp/assets/"
+-ln -s "$(realpath "$MODEL")" "$tmp/assets/coder.gguf"
+-(cd "$tmp" && zip -q raw.apk lib/arm64-v8a/libcoder.so assets/*.bin && zip -q0 raw.apk assets/coder.gguf)
++for f in web adapter algo convert filter filter-test; do : >"$tmp/assets/$f.bin"; done
++(cd "$tmp" && zip -q raw.apk lib/arm64-v8a/libcoder.so assets/*.bin)
+ "$tools/zipalign" -P 16 4 "$tmp/raw.apk" "$tmp/app.apk"
+ "$tools/apksigner" sign --ks "$STORE" --ks-pass env:PASS --out "${OUTPUT_APK:-ScaryCoder.apk}" "$tmp/app.apk"
+ "$tools/apksigner" verify --verbose "${OUTPUT_APK:-ScaryCoder.apk}"
+-- 
+2.56.1
+

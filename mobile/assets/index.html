@@ -97,7 +97,7 @@ article button.active{background:var(--lime)}
 <strong>ScaryCoder</strong><button id="reset">＋ Новый чат</button></header>
 <aside id="drawer" hidden><div class="row"><strong>ScaryCoder</strong><button id="close" aria-label="Закрыть">×</button></div>
 <div id="modeWrap" hidden>
-<label for="mode">Режим работы</label><select id="mode"><option value="ai">Нейросеть на устройстве</option><option value="fast">Быстрые шаблоны</option></select>
+<label for="mode">Режим работы</label><select id="mode"><option value="ai">Qwen с адаптерами</option><option value="raw">Чистая Qwen</option><option value="trial">Qwen с тестовым фильтром</option><option value="fast">Быстрые шаблоны</option></select>
 <label><input type="checkbox" id="reuse" checked> Учитывать открытый код</label></div>
 <div id="choices">
 <label for="lang">Язык функции</label><select id="lang"></select>
@@ -221,10 +221,10 @@ let port=null,waiting=null
 const android=location.hostname==='scarycoder.invalid'
 const mode=el('mode'),backend=el('backend')
 function showMode(){
- const ai=mode.value==='ai'
+ const ai=mode.value!=='fast'
  el('choices').hidden=ai;task.placeholder=ai?'Опишите программу или игру…':'Например, создай таймер на 5 минут…'
  el('options').hidden=!ai
- el('intro').textContent=ai?'Qwen2.5-Coder · 0.5B · на устройстве':'Локальные шаблоны'
+ el('intro').textContent=({ai:'Qwen2.5-Coder · штатные адаптеры',raw:'Qwen2.5-Coder · без адаптеров',trial:'Qwen2.5-Coder · тестовый фильтр',fast:'Локальные шаблоны'})[mode.value]
 }
 function lock(active){
  el('composer').classList.toggle('busy',active)
@@ -266,7 +266,7 @@ function ask(q){
  const prior=current&&el('reuse').checked?'\nUpdate this existing code. Return the full new version:\n'+editor.value:''
  const prompt='Language: '+target+'. '+q+(target==='HTML'?' Create a compact interactive single page with working inline JavaScript. No external files.':'')+prior
  waiting={q,target};lock(true);backend.textContent='Загружаю модель… При первом запуске понадобится около 500 МБ свободного места.'
- port.postMessage(prompt)
+ port.postMessage((mode.value==='raw'?'RUN RAW\n':mode.value==='trial'?'RUN TEST\n':'')+prompt)
 }
 window.addEventListener('message',e=>{
  if(!android||port||e.data!=='SCARY_READY'||!e.ports.length||e.source!==null&&e.source!==window)return
@@ -276,7 +276,8 @@ window.addEventListener('message',e=>{
 for(const name of ['HTML',...Object.keys(targets)])el('format').add(new Option(name==='HTML'?'Приложение / игра':name,name))
 el('modeWrap').hidden=!android
 mode.value=android?'ai':'fast'
-mode.onchange=showMode
+if(android)try{const saved=localStorage.getItem('sc_mode');if(['ai','raw','trial','fast'].includes(saved))mode.value=saved}catch{}
+mode.onchange=()=>{showMode();if(android)try{localStorage.setItem('sc_mode',mode.value)}catch{}}
 showMode()
 
 function submit(){
@@ -285,10 +286,10 @@ function submit(){
  if(!q||!proceed())return
  say(q,'mine');task.value=''
  if(/ты (?:какая |что за )?модель|какую модель|кто ты|ты кто|какая.{0,20}модел|какой.{0,20}модел|что (?:ты )?за модел|как тебя зовут|название модели|what model|who are you|ты какая нейросеть/i.test(q)){
-  say(android?'Я ScaryCoder. Моя специализация — программирование. В режиме нейросети работаю на локальной Qwen2.5-Coder 0.5B Instruct с дообученными адаптерами.':'Я ScaryCoder. В этой версии использую локальные шаблоны.')
+  say(android&&mode.value!=='fast'?'ScaryCoder использует Qwen2.5-Coder 0.5B Instruct на устройстве. Текущий режим: '+mode.selectedOptions[0].text+'.':'Сейчас ScaryCoder использует локальные шаблоны.')
   return
  }
- if(mode.value==='ai'){ask(q);return}
+ if(mode.value!=='fast'){ask(q);return}
  try{
  const f=respond(q,current,lang.value)
  items.unshift(f);items.length=Math.min(items.length,30);openFile(f);persist()
