@@ -1,0 +1,166 @@
+#include "llama.h"
+#include <algorithm>
+#include <cmath>
+#include <atomic>
+#include <fstream>
+#include <iostream>
+#include <vector>
+#include <string>
+#include <stdexcept>
+using namespace std;
+static atomic<bool> stopped{false};
+struct Engine {
+ llama_model* model=nullptr;
+ llama_context* ctx=nullptr;
+ const llama_vocab* vocab;
+ int dim,n;
+ struct Row{int id;vector<float> w;};
+ vector<Row> adapter,web,algo,units;
+ Engine(const string& path,const string& weights){
+  llama_backend_init();
+  auto mp=llama_model_default_params();
+  model=llama_model_load_from_file(path.c_str(),mp);
+  if(!model)throw runtime_error("Ошибка загрузки модели");
+  vocab=llama_model_get_vocab(model);dim=llama_model_n_embd(model);n=llama_vocab_n_tokens(vocab);
+  auto cp=llama_context_default_params();
+  cp.n_ctx=2048;cp.n_batch=256;cp.n_ubatch=256;
+  cp.pooling_type=LLAMA_POOLING_TYPE_NONE;cp.n_threads=cp.n_threads_batch=2;
+  ctx=llama_init_from_model(model,cp);
+  if(!ctx)throw runtime_error("Недостаточно памяти для модели");
+  load(weights,adapter);
+  if(!weights.empty())load(weights.substr(0,weights.find_last_of('/')+1)+"convert.bin",units);
+  if(!weights.empty())load(weights.substr(0,weights.find_last_of('/')+1)+"algo.bin",algo);
+  if(!weights.empty())load(weights.substr(0,weights.find_last_of('/')+1)+"web.bin",web);
+ }
+ void load(string weights,vector<Row>& output){
+  ifstream in(weights,ios::binary);
+  int id;
+  while(in.read((char*)&id,4)){
+   Row row{id,vector<float>(dim)};
+   if(id<0||id>=n||!in.read((char*)row.w.data(),4*dim))throw runtime_error("Ошибка адаптера");
+   output.push_back(std::move(row));
+  }
+ }
+ ~Engine(){if(ctx)llama_free(ctx);if(model)llama_model_free(model);}
+ vector<int> encode(string text,bool special=false){
+  vector<int> ids(text.size()+8);
+  int len=llama_tokenize(vocab,text.data(),text.size(),ids.data(),ids.size(),false,special);
+  if(len<1)throw runtime_error("Ошибка токенизации");
+  ids.resize(len);return ids;
+ }
+ vector<int> prompt(string text){
+  for(size_t pos;(pos=text.find("<|"))!=string::npos;)text.replace(pos,2,"< |");
+  auto ids=encode("<|im_start|>system\nYou are ScaryCoder. Output only complete runnable source code, no explanations or markdown. Keep it short.<|im_end|>\n<|im_start|>user\n"+text+"<|im_end|>\n<|im_start|>assistant\n",true);
+  if(ids.size()>1400)throw runtime_error("Слишком длинный запрос с кодом. Сократите его или начните новый чат.");
+  return ids;
+ }
+ void decode(int* ids,int len){
+  if(llama_decode(ctx,llama_batch_get_one(ids,len)))throw runtime_error("Ошибка генерации");
+ }
+ string run(string input,ostream* training=nullptr,string prefix=""){
+  llama_kv_self_clear(ctx);
+  bool html=input.rfind("Language: HTML.",0)==0&&!web.empty();
+  bool function=(input.rfind("Language: Python.",0)==0||input.rfind("Language: JavaScript.",0)==0)
+    && (input.find("функц")!=string::npos||input.find("Функц")!=string::npos||input.find("function")!=string::npos)&&!algo.empty();
+  bool conversion=false;
+  if(html&&!units.empty()){
+   for(auto word:{"километр","Километр","метры в","метров в","метры из","грамм","минут в секун","секунд в мин","часов в мин"})
+    if(input.find(word)!=string::npos)conversion=true;
+  }
+  auto& delta=conversion?units:html?web:function?algo:adapter;
+  auto ids=prompt(input);
+  if(!prefix.empty()){
+   auto forced=encode(prefix);ids.insert(ids.end(),forced.begin(),forced.end());
+  }
+  for(int i=0;i<(int)ids.size();i+=256){
+   if(stopped)return "";
+   int count=min(256,(int)ids.size()-i);
+   llama_set_embeddings(ctx,i+count==(int)ids.size());
+   decode(ids.data()+i,count);
+  }
+  float* x=llama_get_embeddings_ith(ctx,-1);
+  float* scores=llama_get_logits_ith(ctx,-1);
+  if(!x||!scores)throw runtime_error("Нет выходов модели");
+  float norm=0;
+  for(int i=0;i<dim;i++)norm+=x[i]*x[i];
+  norm=sqrtf(norm)+1e-8f;
+  for(int i=0;i<dim;i++)x[i]/=norm;
+  if(training){
+   training->write((char*)x,4*dim);
+   training->write((char*)scores,4*n);
+   return "";
+  }
+  for(auto& row:delta){
+   float bias=0;
+   for(int i=0;i<dim;i++)bias+=x[i]*row.w[i];
+   scores[row.id]+=bias;
+  }
+  if(!html&&!function)llama_set_embeddings(ctx,false);
+  string result=prefix;vector<int> generated;
+  for(int t=0;t<min(768,2048-(int)ids.size())&&!stopped;t++){
+   if(html&&generated.size()>=6){
+    // Downrank identical continuations to prevent repeated controls.
+    auto end=generated.end();
+    for(auto it=generated.begin();it+5<end;it++){
+     if(equal(it,it+5,end-5))scores[it[5]]-=5.f;
+    }
+   }
+   int id=max_element(scores,scores+n)-scores;
+   generated.push_back(id);
+   if(llama_vocab_is_eog(vocab,id))break;
+   char buf[1024];int len=llama_token_to_piece(vocab,id,buf,sizeof(buf),0,false);
+   if(len>0)result.append(buf,len);
+   decode(&id,1);scores=llama_get_logits_ith(ctx,-1);
+   if(html||function){
+    x=llama_get_embeddings_ith(ctx,-1);
+    float scale=0;
+    for(int i=0;i<dim;i++)scale+=x[i]*x[i];
+    scale=sqrtf(scale)+1e-8f;
+    for(auto& row:delta){
+     float bias=0;
+     for(int i=0;i<dim;i++)bias+=x[i]*row.w[i];
+     scores[row.id]+=bias/scale;
+    }
+   }
+  }
+  if(!stopped&&html&&prefix.empty()&&result.find("<script")==string::npos&&result.find("<button")!=string::npos){
+   size_t end=result.find("</output>");
+   if(end==string::npos)end=result.find("</button>");
+   if(end<500)return run(input,nullptr,result.substr(0,end+9)+"<script>");
+  }
+  return stopped?"":result;
+ }
+};
+#ifndef __ANDROID__
+int main(int argc,char**argv){
+ Engine e(argv[1],argv[2]);string line;
+ if(argc>3){
+  ofstream f(argv[3],ios::binary);
+  f.write((char*)&e.dim,4);f.write((char*)&e.n,4);
+  while(getline(cin,line)){
+   size_t p=line.find('\t');
+   int id=e.encode(line.substr(0,p))[0];
+   f.write((char*)&id,4);
+   e.run(line.substr(p+1),&f);f.flush();
+  }
+ }else while(getline(cin,line))cout<<e.run(line)<<endl;return 0;
+}
+#else
+#include <jni.h>
+static Engine* engine=nullptr;
+extern "C" JNIEXPORT void JNICALL Java_app_scarycoder_studio_Main_cancel(JNIEnv*,jclass){stopped=true;}
+extern "C" JNIEXPORT jbyteArray JNICALL Java_app_scarycoder_studio_Main_infer(JNIEnv* env,jclass,jstring path,jbyteArray input){
+ stopped=false;
+ string buffer(env->GetArrayLength(input),' ');
+ env->GetByteArrayRegion(input,0,buffer.size(),(jbyte*)buffer.data());
+ const char* p=env->GetStringUTFChars(path,nullptr);string dir(p);env->ReleaseStringUTFChars(path,p);
+ string answer;
+ try{
+  if(!engine)engine=new Engine(dir+"/coder.gguf",dir+"/adapter.bin");
+  answer=engine->run(buffer);
+ }catch(const exception& ex){answer=string("ERROR ")+ex.what();}
+ auto a=env->NewByteArray(answer.size());
+ if(a)env->SetByteArrayRegion(a,0,answer.size(),(jbyte*)answer.data());
+ return a;
+}
+#endif

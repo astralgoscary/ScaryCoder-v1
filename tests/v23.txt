@@ -1,0 +1,51 @@
+def product(nums):
+    import math
+    return math.prod(nums)
+===END===
+function product(nums) {
+  return nums.length === 0 ? 1 : nums.reduce((p, n) => p * n, 1);
+}
+===END===
+def filter_negative(nums):
+    return [x for x in nums if x < 0]
+===END===
+function countZeros(arr) {
+  return arr.filter(x => x === 0).length;
+}
+===END===
+def even(nums):
+    return [n for n in nums if n % 2 == 0]
+===END===
+function positive(arr) {
+  return arr.filter(x => x > 0);
+}
+===END===
+def spaces(text):
+    return text.count(" ")
+===END===
+function mean(a) {
+  return a.length ? a.reduce((s,x) => s+x,0) / a.length : null;
+}
+===END===
+def factorial(n):
+    import math
+    return math.factorial(n)
+===END===
+function squares(arr) {
+  return arr.map(x => x * x);
+}
+===END===
+def cube(nums):
+    return [x ** 3 for x in nums]
+===END===
+function divideByThree(arr) {
+  return arr.filter(x => x % 3 === 0);
+}
+===END===
+def unique(nums):
+    return list(dict.fromkeys(nums))
+===END===
+function negativeCount(arr) {
+  return arr.filter(x => x < 0).length;
+}
+===END===

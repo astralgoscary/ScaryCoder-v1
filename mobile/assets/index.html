@@ -1,0 +1,335 @@
+<!doctype html><html lang="ru"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f7f8ef"><meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png"><link rel="manifest" href="manifest.webmanifest">
+<title>ScaryCoder</title>
+<style>
+*{box-sizing:border-box}
+:root{--paper:#f7f8ef;--ink:#23301d;--line:#dbdfd1;--lime:#bdf34f;--dim:#606953}
+body{background:var(--paper);color:var(--ink);margin:0;font:16px system-ui,sans-serif;padding:env(safe-area-inset-top) 0 max(28px,env(safe-area-inset-bottom))}
+[hidden]{display:none!important}
+button,select,textarea{font:inherit;color:inherit;background:transparent;cursor:pointer;min-width:0;border:0}
+button,select{font-size:14px;padding:10px;border-radius:12px}
+button:hover,button:focus-visible{background:#e6edda}
+button:disabled{opacity:.55}button:active{transform:scale(.97)}
+.row,header,footer{display:flex;align-items:center;gap:8px}
+header{padding:16px max(14px,3.5vw);gap:12px}
+svg{display:block;flex:none}
+strong{font:600 22px Georgia,serif;letter-spacing:-.8px}
+#reset{margin-left:auto;border:1px solid var(--line);background:#fcfdf6}
+#menu{padding:8px}
+main{width:min(100% - 32px,730px);margin:clamp(38px,14vh,180px) auto 0}
+main.active{margin-top:24px}
+.hero{text-align:center}
+#mascot{margin:auto;width:110px;height:98px}
+h1{font:normal clamp(34px,6vw,54px)/1.15 Georgia,'Times New Roman',serif;letter-spacing:-1.6px;margin:16px 0 27px}
+#composer{background:#fff;border:1px solid #d7ddcb;border-radius:24px;padding:15px;box-shadow:0 7px 24px #25351009,0 2px 4px #26331808}
+#composer:focus-within{border-color:#94bc45;box-shadow:0 0 0 3px #aeec421f}
+textarea{display:block;width:100%;resize:vertical;cursor:text;outline:none}
+#task{padding:5px 4px;line-height:1.55;min-height:78px;max-height:200px;resize:none;font-size:17px}
+#task::placeholder{color:#7d8276}
+#settings{border:1px solid var(--line);border-radius:50%;padding:10px}
+#make,#stop{background:var(--lime);padding:10px;border-radius:14px;margin-left:auto}
+#make:hover{background:#aaeb27}
+#format{width:100%;padding:9px 4px;font-size:14px;font-weight:500}
+#options{min-width:0;max-width:65%}
+#backend{font-size:14px;color:var(--dim);line-height:1.5}
+#backend:not(:empty){padding:12px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:18px auto}
+.chips button{font-size:14px;border:1px solid var(--line);border-radius:18px;padding:9px 13px;display:flex;align-items:center;gap:7px}
+.chips svg{color:#66862e}
+small,label,footer{font-size:13px;color:var(--dim)}
+#intro{display:block;text-align:center;margin:24px auto}
+#intro:before{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;margin:0 7px 1px 0;background:#8ac12a}
+#chat{overflow:auto;max-height:42vh;scrollbar-width:thin}
+.msg{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6;margin:16px 0}
+.mine{background:#e9efd9;padding:12px 17px;border-radius:20px 20px 5px 20px;width:fit-content;margin-left:auto;max-width:90%}
+.bot:before{content:"ScaryCoder";display:block;font-weight:650;margin-bottom:6px;font-size:14px}
+aside{position:fixed;top:0;left:0;height:100%;padding:24px 20px;overflow:auto;width:min(340px,93vw);background:var(--paper);z-index:5;box-shadow:0 0 0 200vw #19270c40}
+#close{margin-left:auto;font-size:22px}
+aside select{background:white;border:1px solid var(--line);width:100%;margin:6px 0}
+label{display:block;margin:16px 0 6px}
+input{accent-color:#648d18}
+#clear{margin-top:18px;color:#913728}
+article{border:1px solid var(--line);border-radius:20px;background:white;overflow:hidden;margin:18px 0}
+article .row,footer{padding:10px}
+article button{border:1px solid var(--line);font-size:13px;padding:9px}
+#filename{font:14px monospace;margin-right:auto;overflow-wrap:anywhere}
+#pane button{flex:1}button.active{background:var(--lime)}
+#preview{width:100%;height:420px;border:0}
+#code{font:14px/1.65 monospace;color:#e4f6ca;background:#1c261b;padding:16px;min-height:300px;tab-size:4}
+footer{justify-content:space-between}
+@media(min-width:970px){main.split{width:min(94%,1300px);display:grid;grid-template-columns:42% 1fr;gap:28px}section,article{min-width:0}#preview,#code{height:60vh}article{align-self:start}#chat{max-height:54vh}}
+@media(max-width:480px){header{gap:5px}#reset{font-size:13px}main{margin-top:10vh}.chips{max-width:338px}.chips button{font-size:13px}#composer{padding:12px}#format{font-size:13px}#mascot{width:94px;height:84px}}
+.busy{background:linear-gradient(110deg,#fff 30%,#f0ffcc 50%,#fff 70%) 0 0/250% 100% !important;animation:wait 2.3s linear infinite}
+@keyframes wait{to{background-position:170% 0}}
+@media(prefers-reduced-motion:reduce){.busy{animation:none}}
+:root{--ink:#152811;--dim:#36452f;--paper:#eff6de;--line:#ffffffa8;--glass:linear-gradient(132deg,#ffffffbe,#ffffff61 54%,#fff9);--edge:inset 0 1px 1px #fff,inset 0 -1px 1px #ffffffd4,inset 1px 0 2px #ffffff93,0 5px 15px #29440b0b,0 1px 3px #192e0d0e}
+body{min-height:100vh;isolation:isolate}
+#scenery{position:fixed;inset:0;pointer-events:none;z-index:-1;overflow:hidden;background:radial-gradient(ellipse at 72% 7%,#fcfdf6,transparent 52%),linear-gradient(155deg,#edf5dc,#f4faeb 45%,#cceda1)}
+#scenery:before,#scenery:after{content:"";position:absolute;width:145vmax;height:54vmax;left:50%;border-radius:50%;transform:translateX(-50%) rotate(-25deg);box-shadow:inset 0 3px 2px #ffffffbf,inset 0 15px 44px #ffffef85,0 -8px 24px #6398260d}
+#scenery:before{top:52%;background:radial-gradient(ellipse at 71% 0,#a0db3970,transparent 44%),linear-gradient(179deg,#cff37b 0,#e9ffc174 42%,#fbfff4)}
+#scenery:after{top:70%;transform:translateX(-52%) rotate(18deg);background:radial-gradient(ellipse at 35% 1%,#fcfff761,#d9ff8499 27%,transparent 60%),linear-gradient(162deg,#9cca40,#beee55 48%,#84d7a5)}
+header{padding:16px max(17px,3.5vw)}
+#menu,#reset,.chips button,#composer,article,aside,#settings,#intro,.mine{
+ background:var(--glass);border:1px solid var(--line);box-shadow:var(--edge);backdrop-filter:blur(23px) saturate(145%);-webkit-backdrop-filter:blur(23px) saturate(145%)}
+#menu,#reset,.chips button,#settings,#intro{border-radius:30px}
+#menu{margin-right:5px}
+#composer{border-radius:27px;background:linear-gradient(124deg,#ffffffdf,#ffffff88 65%,#ffffffa9);box-shadow:var(--edge),0 20px 45px #3557150c}
+#composer:focus-within{box-shadow:var(--edge),0 0 0 3px #7bb70535;border-color:#fff}
+#task::placeholder{color:#586453}
+#make,#stop{border-radius:50px;background:linear-gradient(143deg,#d6ff7e,#b6ef3b 60%,#a3de25);box-shadow:inset 0 1px 2px #fff,0 3px 8px #466f1024;border:1px solid #aad83b}
+.chips button:hover,#reset:hover,#settings:hover,#menu:hover{background:#ffffffd6}
+.chips svg{color:#455e20}
+#intro{width:fit-content;padding:7px 13px;color:#2f441e;font-size:12px;background:#ffffff69}
+#intro:before{background:#5d9322}
+#mascot{filter:drop-shadow(0 6px 9px #3349061f)}
+#drawer{background:#faffedf0;box-shadow:0 0 0 200vw #1b310a44}
+#result{border-radius:24px;background:#ffffffbf}
+article button{background:#ffffffe0}
+article button.active{background:var(--lime)}
+#chat:not(:empty){background:#ffffffa6;border-radius:24px;padding:5px 14px;margin-bottom:14px}
+.mine{background:#cef687a8}
+@media(prefers-reduced-transparency:reduce){#composer,article,aside,.chips button,#intro{background:#fcfff7;backdrop-filter:none}}
+</style>
+<div id="scenery"></div><header>
+<button id="menu" aria-label="История и настройки"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="2" y="3" width="20" height="18" rx="4"/><path d="M9 3v18"/></svg></button>
+<strong>ScaryCoder</strong><button id="reset">＋ Новый чат</button></header>
+<aside id="drawer" hidden><div class="row"><strong>ScaryCoder</strong><button id="close" aria-label="Закрыть">×</button></div>
+<div id="modeWrap" hidden>
+<label for="mode">Режим работы</label><select id="mode"><option value="ai">Нейросеть на устройстве</option><option value="fast">Быстрые шаблоны</option></select>
+<label><input type="checkbox" id="reuse" checked> Учитывать открытый код</label></div>
+<div id="choices">
+<label for="lang">Язык функции</label><select id="lang"></select>
+<label for="preset">Примеры задач</label><select id="preset"><option value="">Выбрать операцию</option></select></div>
+<label for="history">Мои файлы</label><select id="history"></select>
+<button id="clear">Удалить чат и все файлы</button></aside>
+<main><section>
+<div class="hero">
+<svg id="mascot" viewBox="0 0 120 104" fill="none" stroke="#263520" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+<defs><linearGradient id="lime" x2="0.4" y2="1"><stop stop-color="#e8ffab"/><stop offset=".55" stop-color="#b8ec48"/><stop offset="1" stop-color="#9bda30"/></linearGradient></defs><ellipse cx="58" cy="96" rx="33" ry="4" fill="#e2e8d6" stroke="none"/>
+<g transform="rotate(-8 60 50)">
+<path d="M22 80V47C22 1 94 1 94 47V80Q94 88 87 85L76 78 62 87Q58 90 54 87L42 78 29 85Q22 89 22 80Z" fill="url(#lime)"/>
+<path d="M29 40Q34 24 49 23" stroke="#edffbd" stroke-width="5"/>
+<path d="M45 39L35 48 45 56M69 39L79 48 69 56M61 36L53 60" stroke-width="5"/>
+</g><path d="M98 6Q98 19 110 20Q98 21 98 34Q97 21 85 20Q97 19 98 6Z" fill="#dfff88" stroke-width="2"/>
+<path d="M7 51h10m-5-5v10M103 64h9m-4-5v10" stroke-width="2.4"/></svg>
+<h1>Что создадим?</h1></div>
+<div id="chat" role="log" aria-live="polite"></div>
+<div id="composer">
+<textarea id="task" aria-label="Сообщение" rows="2" maxlength="1500" placeholder="Опишите программу или игру…"></textarea>
+<div class="row">
+<button id="settings" aria-label="Настройки"><svg width="19" height="19" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="white"><path d="M2 7h20M2 17h20"/><circle cx="8" cy="7" r="3"/><circle cx="16" cy="17" r="3"/></svg></button>
+<div id="options"><select id="format" aria-label="Формат программы"></select></div>
+<button id="stop" hidden>Стоп</button>
+<button id="make" aria-label="Отправить"><svg width="23" height="23" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2.2" stroke-linecap="round"><path d="M12 20V4M5 11l7-7 7 7"/></svg></button>
+</div></div>
+<div id="backend" role="status"></div><div class="chips" id="chips"></div>
+<small id="intro"></small></section>
+<article id="result" hidden><div class="row"><span id="filename"></span><button id="copy">Копировать</button><button id="save">Сохранить</button></div>
+<div class="row" id="pane"><button id="view">Программа</button><button id="edit">Код</button></div>
+<div id="issue" style="margin:10px;padding:12px;border-radius:12px;background:#fff0db;color:#763615;font-size:14px;overflow-wrap:anywhere" hidden><div id="problem"></div><button id="repair">Исправить с помощью модели</button></div>
+<iframe id="preview" title="Предпросмотр приложения" sandbox="allow-scripts" hidden></iframe>
+<textarea id="code" aria-label="Редактор кода" spellcheck="false" autocorrect="off" autocapitalize="off" rows="12"></textarea>
+<footer><span id="lines"></span><span id="status" role="status"></span><button id="download">Скачать</button></footer></article></main>
+<script src="engine.js"></script><script>
+const el=id=>document.getElementById(id),lang=el('lang'),task=el('task'),preset=el('preset'),editor=el('code'),files=el('history'),notice=t=>el('status').textContent=t
+let items=[],current=null,dirty=false,messages=[]
+try{items=JSON.parse(localStorage.scaryV1||'[]');messages=JSON.parse(localStorage.scaryChat||'[]')}catch{}
+for(const name of Object.keys(targets))lang.add(new Option(name,name))
+for(const [title] of recipes)preset.add(new Option(title,title))
+const welcome=location.hostname==='scarycoder.invalid'?'Я ScaryCoder. Опишите приложение, игру или функцию. Чтобы изменить готовую программу, напишите, что добавить.':'Что создадим? Я собираю мини-программы по шаблонам и пишу функции на 20 языках. Выберите пример или опишите задачу.'
+function render(){
+ const box=el('chat')
+ box.replaceChildren()
+ document.querySelector('.hero').hidden=!!messages.length
+ document.querySelector('main').classList.toggle('active',!!messages.length)
+ el('chips').hidden=!!messages.length
+ for(const [role,text] of messages){
+  const p=document.createElement('div')
+  p.className='msg '+role;p.textContent=text;box.append(p)
+ }
+ box.scrollTop=box.scrollHeight
+}
+function say(text,role='bot'){
+ messages.push([role,text]);messages=messages.slice(-40);render()
+ try{localStorage.scaryChat=JSON.stringify(messages)}catch{notice('Чат не сохранён')}
+}
+function refresh(){
+ files.replaceChildren(new Option('Открыть версию ('+items.length+')',''))
+ items.forEach((f,i)=>files.add(new Option(f.lang+' · '+f.task.slice(0,42),i)))
+}
+function persist(){
+ try{localStorage.scaryV1=JSON.stringify(items);return true}catch{notice('Не удалось записать историю. Скопируйте код.');return false}
+}
+function count(){el('lines').textContent='Строки · '+editor.value.split('\n').length+(dirty?' *':'')}
+function checkCode(){
+ if(!current)return ''
+ const html=current.lang==='HTML'
+ if(!html&&current.lang!=='JavaScript')return ''
+ const text=editor.value
+ const scripts=html?[...new DOMParser().parseFromString(text,'text/html').scripts]:[{textContent:text,type:''}]
+ for(const script of scripts){
+  if(script.type&&!['text/javascript','application/javascript'].includes(script.type))continue
+  try{new Function(script.textContent)}
+  catch(e){return 'Ошибка JavaScript: '+e.message}
+ }
+ return ''
+}
+function reportError(message){
+ el('issue').hidden=!message
+ el('problem').textContent=message
+ el('repair').hidden=!android
+}
+window.addEventListener('message',e=>{
+ if(e.source===el('preview').contentWindow&&e.data?.kind==='preview-error'&&typeof e.data.message==='string'&&!el('preview').hidden)
+ reportError('Ошибка при запуске: '+e.data.message.slice(0,240))
+})
+el('repair').onclick=()=>{
+ if(waiting||!current)return
+ const q='Исправь ошибку в коде: '+el('problem').textContent
+ el('reuse').checked=true
+ mode.value='ai';showMode()
+ el('format').value=current.lang
+ say(q,'mine');ask(q)
+}
+
+function tab(show){
+ const problem=checkCode()
+ reportError(problem)
+ if(problem)show=false
+ el('preview').hidden=!show;editor.hidden=show
+ if(show)el('preview').srcdoc=`<meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; form-action 'none'"><style>body{font:16px system-ui;background:white;color:#151923}button,input{padding:10px;margin:6px}canvas{max-width:100%}</style><script>addEventListener("error",e=>parent.postMessage({kind:"preview-error",message:e.message},"*"))<\/script>`+editor.value
+ else el('preview').removeAttribute('srcdoc')
+ el('view').classList.toggle('active',show);el('edit').classList.toggle('active',!show)
+}
+function openFile(f){
+ current=f;editor.value=f?.code||'';el('filename').textContent=f?.name||'Редактор'
+ if(f&&!f.spec&&targets[f.lang])lang.value=f.lang
+ dirty=false;count();refresh();notice('')
+ el('pane').hidden=!(f?.spec||f?.lang==='HTML')
+ if(f?.neural)el('format').value=f.lang
+ tab(!!f?.spec)
+ document.querySelector('main').classList.toggle('split',!!f);el('result').hidden=!f
+ for(const b of ['copy','save','download'])el(b).disabled=!f
+}
+function proceed(){return !dirty||confirm('Закрыть несохранённые изменения?')}
+preset.onchange=()=>{if(preset.value){task.value=preset.value;task.focus();preset.value=''}}
+editor.oninput=()=>{dirty=true;count();reportError("")}
+files.onchange=()=>{if(files.value!==''&&proceed()){openFile(items[files.value]);say('Открыта версия «'+current.task+'». Дальше работаем с ней.')}files.value=''}
+let port=null,waiting=null
+const android=location.hostname==='scarycoder.invalid'
+const mode=el('mode'),backend=el('backend')
+function showMode(){
+ const ai=mode.value==='ai'
+ el('choices').hidden=ai;task.placeholder=ai?'Опишите программу или игру…':'Например, создай таймер на 5 минут…'
+ el('options').hidden=!ai
+ el('intro').textContent=ai?'Qwen2.5-Coder · 0.5B · на устройстве':'Локальные шаблоны'
+}
+function lock(active){
+ el('composer').classList.toggle('busy',active)
+ el("make").hidden=active
+ for(const id of ['reset','make','history','task','mode','format','save','download','clear','preset','edit','view'])el(id).disabled=active
+ editor.readOnly=active
+ el('stop').hidden=!active
+ for(const b of el('chips').children)b.disabled=active
+}
+el('stop').onclick=()=>{if(port&&waiting){port.postMessage('STOP');backend.textContent='Останавливаю…'}}
+function receive(e){
+ if(typeof e.data==='string'&&e.data.startsWith('FILE ')){notice(e.data.slice(5));return}
+ if(!waiting||typeof e.data!=='string')return
+ const value=e.data
+ if(value.startsWith('STATUS ')){backend.textContent=value.slice(7);return}
+ const {q,target}=waiting
+ waiting=null;lock(false);backend.textContent=''
+ if(!value.startsWith('CODE ')){say(value.replace(/^ERROR /,''));return}
+ let code=value.slice(5).trim().replace(/^```[^\n]*\n/,'').split('```')[0].trim()
+ if(!code){say('Пустой ответ. Попробуйте уточнить задачу.');return}
+ const html=target==='HTML'
+ // Remove an accidental repeated empty output element inside the final script.
+ if(html)code=code.replace(/(["'])><output><\/output>(?=<\/script>)/gi,'$1;')
+ const f={task:q,code,lang:target,name:html?'index.html':'Main.'+targets[target][0],neural:true}
+ items.unshift(f);items.length=Math.min(30,items.length);openFile(f);persist()
+ if(checkCode()){say('В черновике есть синтаксическая ошибка. Можно отправить её на исправление.');return}
+ if(html&&!/<script[ >]/i.test(code)&&!/on(click|input)=/i.test(code)){
+ say('В коде нет сценария для кнопок. Попробуйте добавить обработчики следующим сообщением или выберите «Быстрые шаблоны» в настройках.')
+ return
+ }
+ say('Создал черновик '+f.name+'. Проверьте код'+(html?' и нажмите «Программа» для запуска в изолированном окне.':'.')+' Могу внести изменения по следующему сообщению.')
+}
+function ask(q){
+ if(!port){say('Модель ещё подключается. Повторите запрос через несколько секунд.');return}
+ const lower=q.toLowerCase()
+ const match=!q.startsWith('Исправь ошибку')&&Object.keys(targets).sort((a,b)=>b.length-a.length).find(l=>lower.split(/[^a-z+#]+/).includes(l.toLowerCase())&&l!=='R'&&l!=='C')
+ const target=q.startsWith('Исправь ошибку')?el('format').value:match||(/питон|пайтон/.test(lower)?'Python':/джаваскрипт/.test(lower)?'JavaScript':el('format').value)
+ el('format').value=target
+ const prior=current&&el('reuse').checked?'\nUpdate this existing code. Return the full new version:\n'+editor.value:''
+ const prompt='Language: '+target+'. '+q+(target==='HTML'?' Create a compact interactive single page with working inline JavaScript. No external files.':'')+prior
+ waiting={q,target};lock(true);backend.textContent='Загружаю модель… При первом запуске понадобится около 500 МБ свободного места.'
+ port.postMessage(prompt)
+}
+window.addEventListener('message',e=>{
+ if(!android||port||e.data!=='SCARY_READY'||!e.ports.length||e.source!==null&&e.source!==window)return
+ port=e.ports[0];port.onmessage=receive
+ backend.textContent=''
+})
+for(const name of ['HTML',...Object.keys(targets)])el('format').add(new Option(name==='HTML'?'Приложение / игра':name,name))
+el('modeWrap').hidden=!android
+mode.value=android?'ai':'fast'
+mode.onchange=showMode
+showMode()
+
+function submit(){
+ if(waiting)return
+ const q=task.value.trim()
+ if(!q||!proceed())return
+ say(q,'mine');task.value=''
+ if(/ты (?:какая |что за )?модель|какую модель|кто ты|ты кто|какая.{0,20}модел|какой.{0,20}модел|что (?:ты )?за модел|как тебя зовут|название модели|what model|who are you|ты какая нейросеть/i.test(q)){
+  say(android?'Я ScaryCoder. Моя специализация — программирование. В режиме нейросети работаю на локальной Qwen2.5-Coder 0.5B Instruct с дообученными адаптерами.':'Я ScaryCoder. В этой версии использую локальные шаблоны.')
+  return
+ }
+ if(mode.value==='ai'){ask(q);return}
+ try{
+ const f=respond(q,current,lang.value)
+ items.unshift(f);items.length=Math.min(items.length,30);openFile(f);persist()
+ say(f.spec?'Готово! «'+f.label+'» можно запустить прямо здесь. Попробуйте «Сделай фон синим» или «Назови “Мой проект”».':'Создан файл '+f.name+' · '+f.label+'. Скажите «Теперь на Java» для смены языка. Проверьте числа в примере.')
+ }catch(e){say(e.message.startsWith('Не удалось')?'Уточните задачу. Могу создать калькулятор, список дел, таймер, счётчик, игру «Угадай число» или одну из 15 функций.':e.message)}
+}
+el('make').onclick=submit
+task.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();submit()}}
+const paths=['M4 4h16v16H4zM8 8h8M8 12h2m4 0h2m-8 4h2m4 0h2','M4 11l4 4L19 4M4 20h16','M8 3h8M12 3v3M19 7l2-2M12 10v4M20 14a8 8 0 1 1-16 0 8 8 0 1 1 16 0','M7 6h10q4 0 5 11q-1 5-6-1H8q-5 6-6 1Q3 6 7 6ZM6 11h5M8.5 8.5v5M16 11h2']
+let i=0
+for(const q of ['Калькулятор','Список дел','Таймер','Угадай число']){
+ const b=document.createElement('button');b.innerHTML='<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.8"><path d="'+paths[i++]+'"/></svg>';b.append(q);b.onclick=()=>{task.value=q==='Таймер'?'Создай таймер на 5 минут':q==='Угадай число'?'Создай игру угадай число от 1 до 10':'Создай '+q;submit()};el('chips').append(b)
+}
+el('view').onclick=()=>tab(true);el('edit').onclick=()=>tab(false)
+el('save').onclick=()=>{
+ current.code=editor.value
+ if(persist()){dirty=false;count();notice('Изменения сохранены в этой версии')}
+}
+function reset(){
+ messages=[];task.value='';render();openFile(null);el('reuse').checked=true
+ try{localStorage.scaryChat='[]'}catch{}
+}
+el('reset').onclick=()=>{if(proceed())reset()}
+el('clear').onclick=()=>{if(confirm('Удалить чат и все файлы на устройстве?')){items=[];persist();reset()}}
+el('copy').onclick=async()=>{
+ try{await navigator.clipboard.writeText(editor.value);notice('Код скопирован')}
+ catch{tab(false);editor.focus();editor.select();notice(document.execCommand('copy')?'Код скопирован':'Скопируйте выделенный код вручную')}
+}
+if(android)el('download').textContent='Сохранить как…'
+el('download').onclick=()=>{
+ if(android){if(port)port.postMessage('SAVE '+current.name+'\n'+editor.value);else notice('Соединение ещё не готово');return}
+ const a=document.createElement('a')
+ a.href=URL.createObjectURL(new Blob([editor.value],{type:'text/plain;charset=utf-8'}))
+ a.download=current.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
+}
+const drawer=el('drawer')
+el('settings').onclick=el('menu').onclick=()=>{drawer.hidden=false}
+el('close').onclick=()=>drawer.hidden=true
+for(const item of [files,preset,mode,el('clear')])item.addEventListener(item.id==='clear'?'click':'change',()=>drawer.hidden=true)
+document.addEventListener('keydown',e=>{if(e.key==='Escape')drawer.hidden=true})
+document.addEventListener('pointerdown',e=>{if(!drawer.contains(e.target)&&!el('menu').contains(e.target)&&!el('settings').contains(e.target))drawer.hidden=true})
+render();openFile(messages.length?items[0]:null)
+if('serviceWorker' in navigator&&location.protocol==='https:'&&location.hostname!=='scarycoder.invalid')navigator.serviceWorker.register('./sw.js').catch(()=>{})
+</script></html>

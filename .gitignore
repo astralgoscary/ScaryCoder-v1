@@ -1,0 +1,13 @@
+*.apk
+*.idsig
+*.gguf
+*.jks
+*.p12
+*.keystore
+*.pem
+*.key
+.env*
+local.properties
+__pycache__/
+.venv/
+.DS_Store
