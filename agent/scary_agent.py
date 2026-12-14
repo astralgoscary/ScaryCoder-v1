@@ -3,7 +3,6 @@
 from __future__ import annotations
 import argparse
 import ast
-from cloud import CloudError, generate
 from contextlib import contextmanager
 import difflib
 import hashlib
@@ -95,15 +94,23 @@ def post_local(port, path, payload, limit, timeout, headers=None):
     finally:
         con.close()
 
-def loop_model(prompt, model, port):
-    status, _, body = post_local(port, "/v1/chat/completions", {
-        "model": model, "max_tokens": 4096, "temperature": 0,
-        "messages": [{"role": "user", "content": prompt}], "stream": False,
-    }, MAX_SOURCE * 4, 150)
-    if status != 200: raise Failure(f"Local model returned HTTP {status}.")
-    try: result = json.loads(body)["choices"][0]["message"]["content"]
-    except (ValueError, KeyError, IndexError, TypeError) as exc:
-        raise Failure("Unexpected local model response.") from exc
+def loop_model(prompt, port):
+    # Native llama.cpp route, with the Qwen2.5 Instruct chat template.
+    escaped = prompt.replace("<|", "<\\u007c")
+    formatted = ("<|im_start|>system\nYou are a local coding assistant.<|im_end|>\n"
+                 "<|im_start|>user\n" + escaped + "<|im_end|>\n<|im_start|>assistant\n")
+    status, _, body = post_local(port, "/completion", {
+        "prompt": formatted, "n_predict": 4096, "temperature": 0,
+        "stop": ["<|im_end|>", "<|endoftext|>"], "stream": False,
+    }, MAX_SOURCE * 4, 175)
+    if status != 200: raise Failure(f"Local llama.cpp server returned HTTP {status}.")
+    try:
+        reply = json.loads(body)
+        result = reply["content"]
+    except (ValueError, KeyError, IndexError, TypeError, RecursionError) as exc:
+        raise Failure("Unexpected local llama.cpp server response.") from exc
+    if reply.get("truncated") or reply.get("stopped_limit") or reply.get("stop_type") == "limit":
+        raise Failure("Local generation hit a context or output limit. Nothing applied.")
     if not isinstance(result, str): raise Failure("Local model returned no text.")
     return result
 
@@ -189,13 +196,9 @@ def parse(argv):
     p.add_argument("--file", required=True)
     p.add_argument("--task", required=True)
     p.add_argument("--target", required=True)
-    p.add_argument("--model", required=True, help="Name passed to the local model server.")
     p.add_argument("--model-port", type=int, default=8080)
     p.add_argument("--build-port", type=int, default=8765)
     p.add_argument("--attempts", type=int, default=2)
-    p.add_argument("--backend", choices=("local", "cloud"), default="local")
-    p.add_argument("--allow-cloud", action="store_true",
-                   help="Authorize sending the task, selected file and compiler diagnostics to OpenAI API (may incur charges).")
     p.add_argument("--verify-symbol", action="append", default=[], metavar="FUNCTION",
                    help="Require Python top-level function(s) to exist without executing code.")
     p.add_argument("--json-report", action="store_true", help="Emit build result and diff as JSON.")
@@ -204,27 +207,19 @@ def parse(argv):
 
 def main(argv=None):
     args = parse(argv)
-    if (args.backend == "cloud") != args.allow_cloud:
-        print("Cloud use requires both --backend cloud and --allow-cloud.", file=sys.stderr); return 2
     token = os.environ.get("SCARYCODER_BUILD_TOKEN", "")
     if not re.fullmatch(r"[A-Za-z0-9_-]{32,128}", token):
         print("Set SCARYCODER_BUILD_TOKEN.", file=sys.stderr); return 2
     if any(not 1024 <= p <= 65535 for p in (args.build_port,args.model_port)) or args.build_port == args.model_port:
         print("Use two different local ports between 1024 and 65535.", file=sys.stderr); return 2
-    def predict(prompt):
-        if args.backend == "local":
-            return loop_model(prompt, args.model, args.model_port)
-        if token in prompt or re.search(r"-----BEGIN [^-]{1,60}PRIVATE KEY-----|sk-(?:proj-)?[a-zA-Z0-9_-]{20,}", prompt):
-            raise Failure("A probable secret was found in the cloud request; nothing sent.")
-        return generate(prompt, model=args.model, allow_cloud=True, timeout=90, max_output_tokens=4096)
     try:
-        patch, digest, steps = exercise(args, predict,
+        patch, digest, steps = exercise(args, lambda p: loop_model(p, args.model_port),
             lambda l,t,s: build(args.build_port,token,l,t,s))
-    except (Failure, OSError, UnicodeError, CloudError) as exc:
+    except (Failure, OSError, UnicodeError) as exc:
         print(clean(exc), file=sys.stderr); return 1
     if args.json_report:
         print(json.dumps({"compiled": True, "attempts": steps, "artifact_sha256": digest,
-                          "applied": args.apply, "target": args.target, "backend": args.backend,
+                          "applied": args.apply, "target": args.target, "backend": "local",
                           "static_functions": args.verify_symbol, "diff": clean(patch)}, ensure_ascii=True))
         return 0
     print(clean(patch), end="")

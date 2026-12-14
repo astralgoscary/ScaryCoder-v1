@@ -24,3 +24,9 @@ APK использует ту же подпись и идентификатор 
 Seven starting projects: Python CLI/HTTP/SQLite, static web, Java Swing, C++/CMake and Android Java. Starter routing was trained separately (114 synthetic training requests; 26 correct suggestions and 7 abstentions out of 33 held-out requests). Base model weights were not updated.
 
 The [optional builder companion](compiler/) supports Java JAR, Python PYZ and C++ Windows x64/Linux x64/Linux ARM64/Android ARM64/Android ARMv7. Android compiler outputs are console ELF binaries (API 26+), not APKs. Full Android app template builds use Android SDK/Gradle on a computer. All seven companion targets passed authenticated HTTP build tests; generated artifacts were not executed on target devices.
+
+## ScaryCoder Agent 5.1 Offline
+
+[Setup for Linux/WSL](agent/README.md) · [Download source bundle](previews/ScaryCoder-Agent-5.1-Offline.zip).
+This release supersedes 5.0 Preview. Inference uses a locally installed Qwen2.5-Coder GGUF through native llama.cpp; no cloud provider or cloud API key is required.
+Once the model and tools are installed, inference and compilation use only the local machine. The Android 3.3 APK is unchanged.
