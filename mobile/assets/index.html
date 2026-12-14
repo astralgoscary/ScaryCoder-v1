@@ -1,6 +1,6 @@
 <!doctype html><html lang="ru"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#f7f8ef"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#f7f3ea"><meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png"><link rel="manifest" href="manifest.webmanifest">
 <title>ScaryCoder</title>
 <style>
@@ -92,7 +92,7 @@ article button.active{background:var(--lime)}
 .mine{background:#cef687a8}
 @media(prefers-reduced-transparency:reduce){#composer,article,aside,.chips button,#intro{background:#fcfff7;backdrop-filter:none}}
 </style>
-<link rel="stylesheet" href="idea.css">
+<link rel="stylesheet" href="idea.css"><link rel="stylesheet" href="studio-paper.css">
 <div id="scenery"></div><header>
 <button id="menu" aria-label="История и настройки"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="2" y="3" width="20" height="18" rx="4"/><path d="M9 3v18"/></svg></button>
 <strong>ScaryCoder</strong><button id="ideaToggle" type="button" aria-expanded="false">Idea</button><button id="reset">＋ Новый чат</button></header>
@@ -127,13 +127,13 @@ article button.active{background:var(--lime)}
 <path d="M45 39L35 48 45 56M69 39L79 48 69 56M61 36L53 60" stroke-width="5"/>
 </g><path d="M98 6Q98 19 110 20Q98 21 98 34Q97 21 85 20Q97 19 98 6Z" fill="#dfff88" stroke-width="2"/>
 <path d="M7 51h10m-5-5v10M103 64h9m-4-5v10" stroke-width="2.4"/></svg>
-<h1>Что создадим?</h1></div>
+<h1>Что создадим?</h1><p class="studio-subtitle">Код, разбор и идеи. На твоём устройстве.</p></div>
 <div id="chat" role="log" aria-live="polite"></div>
 <div id="composer">
-<textarea id="task" aria-label="Сообщение" rows="2" maxlength="1500" placeholder="Опишите программу или игру…"></textarea>
+<textarea id="task" aria-label="Сообщение" rows="2" maxlength="1500" placeholder="Задай вопрос или опиши задачу…"></textarea>
 <div class="row">
 <button id="settings" aria-label="Настройки"><svg width="19" height="19" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="white"><path d="M2 7h20M2 17h20"/><circle cx="8" cy="7" r="3"/><circle cx="16" cy="17" r="3"/></svg></button>
-<div id="options"><select id="format" aria-label="Формат программы"></select><select id="intentMode" aria-label="Тип задачи"><option value="auto">Тип задачи: авто</option><option value="create">Новый код</option><option value="fix">Исправить</option><option value="test">Тесты</option><option value="refactor">Рефакторинг</option><option value="build">Подготовить сборку</option><option value="review">Ревью</option></select><small id="intentStatus" aria-live="polite"></small></div>
+<div id="options"><select id="format" aria-label="Формат программы"></select><select id="intentMode" aria-label="Тип задачи"><option value="auto">Тип задачи: авто</option><option value="create">Новый код</option><option value="fix">Исправить</option><option value="test">Тесты</option><option value="refactor">Рефакторинг</option><option value="build">Подготовить сборку</option><option value="review">Ревью</option><option value="chat">Обсуждение</option></select><small id="intentStatus" aria-live="polite"></small></div>
 <button id="stop" hidden>Стоп</button>
 <button id="make" aria-label="Отправить"><svg width="23" height="23" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2.2" stroke-linecap="round"><path d="M12 20V4M5 11l7-7 7 7"/></svg></button>
 </div></div>
@@ -159,7 +159,7 @@ article button.active{background:var(--lime)}
 <iframe id="preview" title="Предпросмотр приложения" sandbox="allow-scripts" hidden></iframe>
 <textarea id="code" aria-label="Редактор кода" spellcheck="false" autocorrect="off" autocapitalize="off" rows="12"></textarea>
 <section id="diffPanel" hidden><p id="diffSummary"></p><pre id="diffText"></pre><button id="restoreVersion" type="button">Сохранить старый вариант как новую версию</button></section><footer><button id="compareVersion" type="button">Сравнить версии</button><span id="lines"></span><span id="status" role="status"></span><button id="download">Скачать</button></footer></article></main>
-<script src="engine.js"></script><script src="library-context.js"></script><script src="quality.js"></script><script src="minecraft-projects.js"></script><script src="minecraft-plan-weights.js"></script><script src="minecraft-planner.js"></script><script src="code-intent-weights.js"></script><script src="code-intent.js"></script><script src="chat-history.js"></script><script src="build-target-weights.js"></script><script src="build-target.js"></script><script src="software-starters.js"></script><script src="starter-weights.js"></script><script src="starter-plan.js"></script><script>
+<script src="engine.js"></script><script src="library-context.js"></script><script src="quality.js"></script><script src="minecraft-projects.js"></script><script src="minecraft-plan-weights.js"></script><script src="minecraft-planner.js"></script><script src="code-intent-weights.js"></script><script src="code-intent.js"></script><script src="chat-history.js"></script><script src="build-target-weights.js"></script><script src="build-target.js"></script><script src="software-starters.js"></script><script src="starter-weights.js"></script><script src="starter-plan.js"></script><script src="model-profiles.js"></script><script>
 const el=id=>document.getElementById(id),lang=el('lang'),task=el('task'),preset=el('preset'),editor=el('code'),files=el('history'),notice=t=>el('status').textContent=t
 let items=[],current=null,dirty=false,messages=[],chatId='',chatStore=null,chatStoreJob=null,limitMessages=80,restorable=null,selectedModel='coder15'
 const makeId=()=>crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2)
@@ -364,7 +364,7 @@ const android=location.hostname==='scarycoder.invalid'
 const mode=el('mode'),backend=el('backend')
 function showMode(){
  const ai=mode.value!=='fast'
- el('choices').hidden=ai;task.placeholder=ai?'Опишите программу или игру…':'Например, создай таймер на 5 минут…'
+ el('choices').hidden=ai;task.placeholder=ai?'Задай вопрос или опиши задачу…':'Например, создай таймер на 5 минут…'
  el('options').hidden=!ai
  el('intro').textContent=({ai:'scaryCoder-v2 · C++, Python, Java',raw:'Qwen2.5-Coder 1.5B · без адаптеров',trial:'Qwen2.5-Coder · тестовый фильтр',fast:'Локальные шаблоны'})[mode.value]
 }
@@ -414,6 +414,7 @@ async function receive(e){
  }
  if(value.startsWith('STATUS ')){backend.textContent=value.slice(7);return}
  function finish(){waiting=null;lock(false);backend.textContent=''}
+ if(value.startsWith('CHAT ')){finish();say(value.slice(5).trim()||'Модель не вернула ответ.');return}
  if(value.startsWith('REVIEW ')){finish();say(value.slice(7).trim()||'Модель не вернула результат ревью.');return}
  if(!value.startsWith('CODE ')){finish();say(value.replace(/^ERROR /,''));return}
  let code=value.slice(5).trim()
@@ -452,6 +453,13 @@ function ask(q){
  const lower=q.toLowerCase()
  const match=!q.startsWith('Исправь ошибку')&&Object.keys(targets).sort((a,b)=>b.length-a.length).find(l=>lower.split(/[^a-z+#]+/).includes(l.toLowerCase())&&l!=='R'&&l!=='C')
  const selectedIntent=el('intentMode').value
+ if(selectedIntent==='chat'){
+  el('intentStatus').textContent='Обсуждение · без изменения файлов'
+  waiting={q,chat:true,stopped:false}
+  lock(true);backend.textContent='Готовлю локальную модель…'
+  port.postMessage('RUN CHAT\n'+globalThis.ScaryModelProfiles.conversation(selectedModel,q,messages.slice(0,-1)))
+  return
+ }
  const learnedIntent=globalThis.ScaryCodeIntent?.plan(q)
  const picked=selectedIntent==='auto'?learnedIntent?.kind:selectedIntent
  const review=selectedIntent==='review'||(selectedIntent==='auto'&&Boolean(learnedIntent?.autoReview))
@@ -474,6 +482,7 @@ function ask(q){
  const prompt='Language: '+target+'. '+q+(target==='HTML'?' Create a compact interactive single page with working inline JavaScript. No external files.':'')+
    buildContract+(selectedIntent!=='auto'&&!review&&!minecraft&&picked!=='review'&&globalThis.ScaryCodeIntent?.hints[picked]?
     '\nTask guidance: '+globalThis.ScaryCodeIntent.hints[picked]:'')+
+   (!review?'\nLocal model guidance: '+globalThis.ScaryModelProfiles.get(selectedModel).code:'')+
    (ref?'\nLocal API reference (use only if relevant):\n'+ref.slice(0,1000):'')+prior
  const special=!review&&selectedModel!=='coder7'&&mode.value==='ai'&&(selectedModel==='code-one'?['Python','JavaScript','HTML'].includes(target):isCode(target))
  const buildMode=selectedModel==='coder15'&&(artifact==='jar'&&target==='Java'||['exe','elf','linux-arm64','android-arm64','android-armv7'].includes(artifact)&&target==='C++')&&special
@@ -520,10 +529,10 @@ function submit(){
   }
  }
  if(/ты (?:какая |что за )?модель|какую модель|кто ты|ты кто|какая.{0,20}модел|какой.{0,20}модел|что (?:ты )?за модел|как тебя зовут|название модели|what model|who are you|ты какая нейросеть/i.test(q)){
-  say(android&&mode.value!=='fast'?'ScaryCoder работает офлайн на Qwen2.5-Coder 1.5B Instruct. Текущий режим: '+mode.selectedOptions[0].text+'.':'Сейчас ScaryCoder использует локальные шаблоны.')
+  say(android&&mode.value!=='fast'?'Локальная модель: '+globalThis.ScaryModelProfiles.get(selectedModel).name+'. Текущий режим: '+mode.selectedOptions[0].text+'.':'Сейчас ScaryCoder использует локальные шаблоны.')
   return
  }
- if(mode.value!=='fast'){ask(q);return}
+ if(mode.value!=='fast'||intentChoice==='chat'){ask(q);return}
  try{
  const f=respond(q,current,lang.value)
  addFile(f)

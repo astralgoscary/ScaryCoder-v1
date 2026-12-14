@@ -12,7 +12,7 @@ java -jar "$SDK/ecj.jar" -8 -proc:none -bootclasspath "$jar:$tools/core-lambda-s
 manifest=AndroidManifest.xml
 if [[ ${PREVIEW:-0} == 1 ]]; then
   manifest="$tmp/AndroidManifest.xml"
-  sed 's/package="app.scarycoder.studio"/package="app.scarycoder.studio.coder15"/;s/android:label="ScaryCoder"/android:label="ScaryCoder 1.5B Preview"/' AndroidManifest.xml >"$manifest"
+  sed 's/package="app.scarycoder.studio"/package="app.scarycoder.studio.coder15"/;s/android:label="ScaryCoder"/android:label="ScaryCoder Studio Preview"/' AndroidManifest.xml >"$manifest"
 fi
 "$tools/aapt" package -f -M "$manifest" -S res -A assets -I "$jar" -F "$tmp/raw.apk"
 zip -qj "$tmp/raw.apk" "$tmp/classes.dex"

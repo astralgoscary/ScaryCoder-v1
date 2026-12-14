@@ -30,3 +30,14 @@ The [optional builder companion](compiler/) supports Java JAR, Python PYZ and C+
 [Setup for Linux/WSL](agent/README.md) · [Download source bundle](previews/ScaryCoder-Agent-5.1-Offline.zip).
 This release supersedes 5.0 Preview. Inference uses a locally installed Qwen2.5-Coder GGUF through native llama.cpp; no cloud provider or cloud API key is required.
 Once the model and tools are installed, inference and compilation use only the local machine. The Android 3.3 APK is unchanged.
+
+## ScaryCoder 3.4 Studio Preview
+
+[Android ARM64 APK](previews/ScaryCoder-3.4-Idea.apk). Added a paper-and-ink chat
+theme, a conversation mode separate from code editing, local follow-up context
+within the current chat, and distinct profiles for all three model sizes. Android model
+weights were not retrained or replaced. Native context limits are now 2,048 tokens
+for 0.5B, 3,072 for 1.5B and 4,096 for 7B; these totals include the model's context,
+instructions and response. Larger models need more memory. The APK uses local
+generation, with an initial weights download per model, and no cloud inference API.
+The existing 5.1 Offline CLI remains separate.

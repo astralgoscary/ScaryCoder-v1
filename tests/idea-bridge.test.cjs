@@ -13,7 +13,7 @@ w.localStorage.setItem('scaryV1',JSON.stringify([
   {id:'old-file-2',chatId:'same-chat',lang:'Java',name:'Second.java',task:'second',code:'class Second {}'}
 ]))
 const evalScript=s=>w.eval(s)
-const sources=['engine.js','library-context.js','quality.js','minecraft-projects.js','minecraft-plan-weights.js','minecraft-planner.js','code-intent-weights.js','code-intent.js','chat-history.js','build-target-weights.js','build-target.js','software-starters.js','starter-weights.js','starter-plan.js'].map(file=>fs.readFileSync(path.join(root,file),'utf8'))
+const sources=['engine.js','library-context.js','quality.js','minecraft-projects.js','minecraft-plan-weights.js','minecraft-planner.js','code-intent-weights.js','code-intent.js','chat-history.js','build-target-weights.js','build-target.js','software-starters.js','starter-weights.js','starter-plan.js','model-profiles.js'].map(file=>fs.readFileSync(path.join(root,file),'utf8'))
 const script=[...w.document.querySelectorAll('script')].find(x=>!x.src)
 evalScript([...sources,script.textContent].join('\n;\n'))
 const sent=[]
@@ -132,6 +132,24 @@ const json=(prefix,s)=>JSON.parse(s.slice(prefix.length))
  await emit('BUILD CONFIG 1')
  el('artifactMode').value='android-arm64';el('buildRun').click()
  assert.equal(json('BUILD REQUEST ',sent.findLast(x=>x.startsWith('BUILD REQUEST '))).target,'android-arm64')
+ const diskBefore=w.localStorage.scaryV1
+ el('intentMode').value='chat'
+ el('task').value='Что такое замыкание?'
+ el('make').click()
+ const chatRequest=sent.findLast(x=>x.startsWith('RUN CHAT\n'))
+ assert(chatRequest.includes('Что такое замыкание?'))
+ assert(!chatRequest.includes('int main('),'open workspace file not sent in discussion')
+ await emit('CHAT Замыкание хранит доступ к переменным внешней функции.')
+ assert.equal(w.localStorage.scaryV1,diskBefore)
+ assert.match(el('chat').textContent,/Замыкание хранит/)
+ el('task').value='А можно пример?';el('make').click()
+ const followUp=sent.findLast(x=>x.startsWith('RUN CHAT\n'))
+ assert(followUp.includes('Замыкание хранит'))
+ assert.equal(followUp.split('А можно пример?').length,2)
+ await emit('CHAT Да.')
+ el('task').value='Как тебя зовут';el('make').click()
+ assert.match(el('chat').textContent,/Qwen2.5-Coder 7B/)
  console.log('Idea bridge: history, model selection, builder, workspace, streaming and review without writes OK')
+ await sleep(220)
  w.close()
 })().catch(e=>{console.error(e);w.close();process.exitCode=1})

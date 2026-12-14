@@ -167,7 +167,7 @@ public class Main extends Activity {
             if(ready)cancel();
             return;
         }
-        final int mode=text.startsWith("RUN RAW\n")?1:text.startsWith("RUN TEST\n")?2:text.startsWith("RUN BUILD\n")?4:text.startsWith("RUN MC\n")?5:text.startsWith("RUN REVIEW\n")?3:0;
+        final int mode=text.startsWith("RUN RAW\n")?1:text.startsWith("RUN TEST\n")?2:text.startsWith("RUN BUILD\n")?4:text.startsWith("RUN MC\n")?5:text.startsWith("RUN REVIEW\n")?3:text.startsWith("RUN CHAT\n")?6:0;
         final String prompt=mode==0?text:text.substring(text.indexOf('\n')+1);
         if(prompt.length()>16000){send("ERROR Сократите запрос или отключите передачу открытого кода.");return;}
         if(busy.get()){send("ERROR Модель занята или импортируется.");return;}
@@ -189,10 +189,10 @@ public class Main extends Activity {
                 if(cancelled){send("ERROR Генерация остановлена");return;}
                 if(!ready){System.loadLibrary("coder");ready=true;}
                 resetCancel();
-                if(!cancelled)send("STATUS Создаю код на устройстве…");
+                if(!cancelled)send(mode==6?"STATUS Отвечаю на устройстве…":"STATUS Создаю код на устройстве…");
                 String result=cancelled?"":new String(infer(modelDirectory.getAbsolutePath(),
                     prompt.getBytes(StandardCharsets.UTF_8),mode),StandardCharsets.UTF_8);
-                send(cancelled?"ERROR Генерация остановлена":result.startsWith("ERROR ")?result:(mode==3?"REVIEW ":"CODE ")+result);
+                send(cancelled?"ERROR Генерация остановлена":result.startsWith("ERROR ")?result:(mode==3?"REVIEW ":mode==6?"CHAT ":"CODE ")+result);
             }catch(Throwable e){
                 send("ERROR Не удалось загрузить модель. Проверьте свободное место и память.");
             }finally{busy.set(false);}
@@ -252,9 +252,11 @@ public class Main extends Activity {
                     case "chat-history.js":type="application/javascript";break;
                     case "software-starters.js":type="application/javascript";break;
                     case "starter-weights.js":type="application/javascript";break;
+                    case "model-profiles.js":
                     case "starter-plan.js":type="application/javascript";break;
                     case "minecraft-plan-weights.js":type="application/javascript";break;
                     case "minecraft-planner.js":type="application/javascript";break;
+                    case "studio-paper.css":
                     case "idea.css":type="text/css";break;
                     case "manifest.webmanifest":type="application/manifest+json";break;
                     case "icon.png":type="image/png";break;
