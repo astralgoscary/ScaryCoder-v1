@@ -1,0 +1,261 @@
+{
+  "total": 36,
+  "correct": 33,
+  "accepted": 31,
+  "acceptedCorrect": 31,
+  "abstained": 5,
+  "details": [
+    {
+      "expected": "create",
+      "predicted": "create",
+      "selected": "create",
+      "review": false,
+      "text": "Напиши с нуля менеджер заметок на Python."
+    },
+    {
+      "expected": "create",
+      "predicted": "create",
+      "selected": "create",
+      "review": false,
+      "text": "Реализуй новый алгоритм дедупликации строк."
+    },
+    {
+      "expected": "create",
+      "predicted": "test",
+      "selected": "general",
+      "review": false,
+      "text": "Заведи базовую таблицу SQLite для списка задач."
+    },
+    {
+      "expected": "create",
+      "predicted": "create",
+      "selected": "create",
+      "review": false,
+      "text": "Generate a Java helper for parsing decimal grades."
+    },
+    {
+      "expected": "create",
+      "predicted": "create",
+      "selected": "create",
+      "review": false,
+      "text": "Create a small standalone JSON reader."
+    },
+    {
+      "expected": "create",
+      "predicted": "create",
+      "selected": "create",
+      "review": false,
+      "text": "Нужна программа, которая считает частоту слов."
+    },
+    {
+      "expected": "fix",
+      "predicted": "refactor",
+      "selected": "general",
+      "review": false,
+      "text": "Сейчас сортировка теряет повторяющиеся элементы; исправь."
+    },
+    {
+      "expected": "fix",
+      "predicted": "fix",
+      "selected": "fix",
+      "review": false,
+      "text": "Почини цикл, он заходит за границу массива."
+    },
+    {
+      "expected": "fix",
+      "predicted": "fix",
+      "selected": "fix",
+      "review": false,
+      "text": "У устрани падение при попытке открыть пустой файл."
+    },
+    {
+      "expected": "fix",
+      "predicted": "fix",
+      "selected": "fix",
+      "review": false,
+      "text": "Fix this method when the input string is blank."
+    },
+    {
+      "expected": "fix",
+      "predicted": "fix",
+      "selected": "fix",
+      "review": false,
+      "text": "Correct a wrong output for n = 0."
+    },
+    {
+      "expected": "fix",
+      "predicted": "fix",
+      "selected": "general",
+      "review": false,
+      "text": "Дай правку, чтобы метод не возвращал None для валидного запроса."
+    },
+    {
+      "expected": "test",
+      "predicted": "test",
+      "selected": "test",
+      "review": false,
+      "text": "Покрой дробные и отрицательные значения отдельными тестами."
+    },
+    {
+      "expected": "test",
+      "predicted": "test",
+      "selected": "general",
+      "review": false,
+      "text": "Набор регрессионных проверок для уже готового парсера."
+    },
+    {
+      "expected": "test",
+      "predicted": "test",
+      "selected": "test",
+      "review": false,
+      "text": "Проверка метода без правки его исходника, напиши assert."
+    },
+    {
+      "expected": "test",
+      "predicted": "test",
+      "selected": "test",
+      "review": false,
+      "text": "Add a test case when the collection contains the same value twice."
+    },
+    {
+      "expected": "test",
+      "predicted": "test",
+      "selected": "test",
+      "review": false,
+      "text": "Write pytest scenarios for this validator."
+    },
+    {
+      "expected": "test",
+      "predicted": "test",
+      "selected": "test",
+      "review": false,
+      "text": "Сгенерируй три юнит-теста для сортировки сотрудников."
+    },
+    {
+      "expected": "refactor",
+      "predicted": "refactor",
+      "selected": "refactor",
+      "review": false,
+      "text": "Убери повторы в загрузчике, результат не должен меняться."
+    },
+    {
+      "expected": "refactor",
+      "predicted": "refactor",
+      "selected": "refactor",
+      "review": false,
+      "text": "Разбей длинный Java-метод на компактные функции, API оставь."
+    },
+    {
+      "expected": "refactor",
+      "predicted": "refactor",
+      "selected": "refactor",
+      "review": false,
+      "text": "Рефакторинг: сделай вложенные условия проще."
+    },
+    {
+      "expected": "refactor",
+      "predicted": "refactor",
+      "selected": "refactor",
+      "review": false,
+      "text": "Simplify the duplicate branches without modifying behavior."
+    },
+    {
+      "expected": "refactor",
+      "predicted": "refactor",
+      "selected": "refactor",
+      "review": false,
+      "text": "Refactor the helper but keep its return type."
+    },
+    {
+      "expected": "refactor",
+      "predicted": "refactor",
+      "selected": "refactor",
+      "review": false,
+      "text": "Почисти читаемость кода, не исправляя логику."
+    },
+    {
+      "expected": "build",
+      "predicted": "build",
+      "selected": "build",
+      "review": false,
+      "text": "Упакуй Java проект как запускаемый файл jar."
+    },
+    {
+      "expected": "build",
+      "predicted": "build",
+      "selected": "build",
+      "review": false,
+      "text": "Нужен Windows x64 exe из открытого исходника."
+    },
+    {
+      "expected": "build",
+      "predicted": "build",
+      "selected": "build",
+      "review": false,
+      "text": "Настрой команду сборки через CMake и добавь цель."
+    },
+    {
+      "expected": "build",
+      "predicted": "build",
+      "selected": "build",
+      "review": false,
+      "text": "Package the Java code and set Main-Class in its manifest."
+    },
+    {
+      "expected": "build",
+      "predicted": "build",
+      "selected": "build",
+      "review": false,
+      "text": "Build a release artifact using the existing Gradle wrapper."
+    },
+    {
+      "expected": "build",
+      "predicted": "build",
+      "selected": "build",
+      "review": false,
+      "text": "Подготовь дистрибутив и зависимости для сборки Maven."
+    },
+    {
+      "expected": "review",
+      "predicted": "review",
+      "selected": "review",
+      "review": true,
+      "text": "Объясни, почему эта рекурсия использует столько памяти."
+    },
+    {
+      "expected": "review",
+      "predicted": "review",
+      "selected": "review",
+      "review": true,
+      "text": "Какой у этого решения худший случай по сложности?"
+    },
+    {
+      "expected": "review",
+      "predicted": "review",
+      "selected": "review",
+      "review": true,
+      "text": "Оцени данный исходник: мне нужны замечания, а не исправления."
+    },
+    {
+      "expected": "review",
+      "predicted": "refactor",
+      "selected": "general",
+      "review": false,
+      "text": "Review this function without changing the implementation."
+    },
+    {
+      "expected": "review",
+      "predicted": "review",
+      "selected": "review",
+      "review": true,
+      "text": "Explain where the incorrect value comes from; no code edits."
+    },
+    {
+      "expected": "review",
+      "predicted": "review",
+      "selected": "review",
+      "review": true,
+      "text": "Разъясни, почему этот выражение С++ скомпилировалось."
+    }
+  ]
+}

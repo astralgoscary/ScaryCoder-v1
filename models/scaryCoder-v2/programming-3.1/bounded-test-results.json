@@ -1,0 +1,22 @@
+{
+  "plain": {
+    "passed": 2,
+    "total": 4,
+    "cases": [
+      false,
+      false,
+      true,
+      true
+    ]
+  },
+  "guided": {
+    "passed": 3,
+    "total": 4,
+    "cases": [
+      false,
+      true,
+      true,
+      true
+    ]
+  }
+}

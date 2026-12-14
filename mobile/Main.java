@@ -275,7 +275,7 @@ public class Main extends Activity {
             if(ready)cancel();
             return;
         }
-        final int mode=text.startsWith("RUN RAW\n")?1:text.startsWith("RUN TEST\n")?2:text.startsWith("RUN BUILD\n")?4:text.startsWith("RUN MC\n")?5:0;
+        final int mode=text.startsWith("RUN RAW\n")?1:text.startsWith("RUN TEST\n")?2:text.startsWith("RUN BUILD\n")?4:text.startsWith("RUN MC\n")?5:text.startsWith("RUN REVIEW\n")?3:0;
         final String prompt=mode==0?text:text.substring(text.indexOf('\n')+1);
         if(prompt.length()>16000){send("ERROR Сократите запрос или отключите передачу открытого кода.");return;}
         if(busy.get()){send("ERROR Модель занята или импортируется.");return;}
@@ -310,7 +310,7 @@ public class Main extends Activity {
                 if(!cancelled)send("STATUS Создаю код на устройстве…");
                 String result=cancelled?"":new String(infer(getFilesDir().getAbsolutePath(),
                     prompt.getBytes(StandardCharsets.UTF_8),mode),StandardCharsets.UTF_8);
-                send(cancelled?"ERROR Генерация остановлена":result.startsWith("ERROR ")?result:"CODE "+result);
+                send(cancelled?"ERROR Генерация остановлена":result.startsWith("ERROR ")?result:(mode==3?"REVIEW ":"CODE ")+result);
             }catch(Throwable e){
                 send("ERROR Не удалось загрузить модель. Проверьте свободное место и память.");
             }finally{busy.set(false);}
@@ -361,6 +361,8 @@ public class Main extends Activity {
                     case "library-context.js":type="application/javascript";break;
                     case "quality.js":type="application/javascript";break;
                     case "minecraft-projects.js":type="application/javascript";break;
+                    case "code-intent-weights.js":type="application/javascript";break;
+                    case "code-intent.js":type="application/javascript";break;
                     case "minecraft-plan-weights.js":type="application/javascript";break;
                     case "minecraft-planner.js":type="application/javascript";break;
                     case "idea.css":type="text/css";break;

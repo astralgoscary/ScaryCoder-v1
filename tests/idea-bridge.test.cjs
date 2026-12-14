@@ -13,7 +13,7 @@ w.localStorage.setItem('scaryV1',JSON.stringify([
   {id:'old-file-2',chatId:'same-chat',lang:'Java',name:'Second.java',task:'second',code:'class Second {}'}
 ]))
 const evalScript=s=>w.eval(s)
-const sources=['engine.js','library-context.js','quality.js','minecraft-projects.js','minecraft-plan-weights.js','minecraft-planner.js','minecraft-plan-weights.js','minecraft-planner.js'].map(file=>fs.readFileSync(path.join(root,file),'utf8'))
+const sources=['engine.js','library-context.js','quality.js','minecraft-projects.js','minecraft-plan-weights.js','minecraft-planner.js','code-intent-weights.js','code-intent.js','minecraft-plan-weights.js','minecraft-planner.js'].map(file=>fs.readFileSync(path.join(root,file),'utf8'))
 const script=[...w.document.querySelectorAll('script')].find(x=>!x.src)
 evalScript([...sources,script.textContent].join('\n;\n'))
 const sent=[]
@@ -95,6 +95,15 @@ const json=(prefix,s)=>JSON.parse(s.slice(prefix.length))
  assert.equal(sent.filter(x=>x.startsWith('RUN MC')).length,before)
  assert.match(el('code').value,/PlayerJoinEvent/)
  assert.match(el('code').value,/Рады тебе/)
- console.log('Idea bridge: export, syntax repair, streaming, builder and learned Minecraft planning OK')
+ const n=JSON.parse(w.localStorage.scaryV1).length
+ const savedCode=el('code').value
+ el('intentMode').value='review'
+ el('task').value='Объясни код, ничего не меняй';el('make').click()
+ assert(sent.some(x=>x.startsWith('RUN REVIEW\nLanguage: Java.')))
+ await emit('REVIEW Это обработчик события.')
+ assert.equal(JSON.parse(w.localStorage.scaryV1).length,n)
+ assert.equal(el('code').value,savedCode)
+ assert.match(el('chat').textContent,/Это обработчик события/)
+ console.log('Idea bridge: workspace, one repair, streaming, builder, Minecraft and non-mutating review OK')
  w.close()
 })().catch(e=>{console.error(e);w.close();process.exitCode=1})

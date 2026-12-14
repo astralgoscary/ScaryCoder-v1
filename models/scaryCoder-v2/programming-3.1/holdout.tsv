@@ -1,0 +1,36 @@
+create	Напиши с нуля менеджер заметок на Python.
+create	Реализуй новый алгоритм дедупликации строк.
+create	Заведи базовую таблицу SQLite для списка задач.
+create	Generate a Java helper for parsing decimal grades.
+create	Create a small standalone JSON reader.
+create	Нужна программа, которая считает частоту слов.
+fix	Сейчас сортировка теряет повторяющиеся элементы; исправь.
+fix	Почини цикл, он заходит за границу массива.
+fix	У устрани падение при попытке открыть пустой файл.
+fix	Fix this method when the input string is blank.
+fix	Correct a wrong output for n = 0.
+fix	Дай правку, чтобы метод не возвращал None для валидного запроса.
+test	Покрой дробные и отрицательные значения отдельными тестами.
+test	Набор регрессионных проверок для уже готового парсера.
+test	Проверка метода без правки его исходника, напиши assert.
+test	Add a test case when the collection contains the same value twice.
+test	Write pytest scenarios for this validator.
+test	Сгенерируй три юнит-теста для сортировки сотрудников.
+refactor	Убери повторы в загрузчике, результат не должен меняться.
+refactor	Разбей длинный Java-метод на компактные функции, API оставь.
+refactor	Рефакторинг: сделай вложенные условия проще.
+refactor	Simplify the duplicate branches without modifying behavior.
+refactor	Refactor the helper but keep its return type.
+refactor	Почисти читаемость кода, не исправляя логику.
+build	Упакуй Java проект как запускаемый файл jar.
+build	Нужен Windows x64 exe из открытого исходника.
+build	Настрой команду сборки через CMake и добавь цель.
+build	Package the Java code and set Main-Class in its manifest.
+build	Build a release artifact using the existing Gradle wrapper.
+build	Подготовь дистрибутив и зависимости для сборки Maven.
+review	Объясни, почему эта рекурсия использует столько памяти.
+review	Какой у этого решения худший случай по сложности?
+review	Оцени данный исходник: мне нужны замечания, а не исправления.
+review	Review this function without changing the implementation.
+review	Explain where the incorrect value comes from; no code edits.
+review	Разъясни, почему этот выражение С++ скомпилировалось.

@@ -1,5 +1,7 @@
-# ScaryCoder 3.0 · Minecraft Java
-[Подписанный APK 3.0](previews/ScaryCoder-3.0-Minecraft.apk) · [Готовые примеры Fabric и Paper](previews/Minecraft-1.21.11-Fabric-Paper.zip)
+# ScaryCoder 3.1 · Idea
+[Подписанный APK 3.1](previews/ScaryCoder-3.1-Idea.apk) · [Готовые примеры Fabric и Paper](previews/Minecraft-1.21.11-Fabric-Paper.zip)
+
+[Планировщик задач программирования](models/scaryCoder-v2/programming-3.1): новый код, исправления, тесты, рефакторинг, сборка и ревью. Автоматический режим подсказывает тип задачи; отдельное ревью не перезаписывает открытый файл.
 
 В Idea выберите **Мод Fabric** или **Плагин Paper**. Оба профиля настроены на Minecraft Java 1.21.11 и JDK 21. Режимы не смешивают платформы. При выбранной рабочей папке вместе с Java-файлом сохраняются метаданные и сценарий сборки: Gradle для Fabric, Maven для Paper.
 

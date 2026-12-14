@@ -1,0 +1,26 @@
+[
+  {
+    "language": "Python",
+    "kind": "fix"
+  },
+  {
+    "language": "Python",
+    "kind": "test"
+  },
+  {
+    "language": "C++",
+    "kind": "fix"
+  },
+  {
+    "language": "C++",
+    "kind": "test"
+  },
+  {
+    "language": "Java",
+    "kind": "refactor"
+  },
+  {
+    "language": "Java",
+    "kind": "build"
+  }
+]

@@ -1,0 +1,32 @@
+[
+  {
+    "language": "Python",
+    "kind": "fix",
+    "usesGuidance": true
+  },
+  {
+    "language": "Python",
+    "kind": "test",
+    "usesGuidance": true
+  },
+  {
+    "language": "C++",
+    "kind": "fix",
+    "usesGuidance": true
+  },
+  {
+    "language": "C++",
+    "kind": "general",
+    "usesGuidance": false
+  },
+  {
+    "language": "Java",
+    "kind": "refactor",
+    "usesGuidance": true
+  },
+  {
+    "language": "Java",
+    "kind": "general",
+    "usesGuidance": false
+  }
+]

@@ -31,3 +31,5 @@ article button.active{background:var(--idea-lime);color:#172109}
 #buildPanel button,#buildToggle{color:var(--idea-ink);background:#222832;border:1px solid var(--idea-edge);border-radius:6px}
 #buildSettings{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
 #buildStatus{background:#0d1117;color:#dce4ed;padding:8px;white-space:pre-wrap;overflow-wrap:anywhere;max-height:25vh;overflow:auto}
+#intentMode{background:#10161e;color:var(--idea-ink);border:1px solid var(--idea-edge);border-radius:6px;padding:5px}
+#intentStatus{display:block;color:var(--idea-muted);min-height:1em;font-size:.73rem}

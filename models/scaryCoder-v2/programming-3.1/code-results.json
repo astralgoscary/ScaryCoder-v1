@@ -1,0 +1,86 @@
+{
+  "plain": {
+    "passed": 5,
+    "total": 6,
+    "details": [
+      {
+        "id": 1,
+        "lang": "Python",
+        "passed": true,
+        "diagnostic": ""
+      },
+      {
+        "id": 2,
+        "lang": "Python",
+        "passed": true,
+        "diagnostic": ""
+      },
+      {
+        "id": 3,
+        "lang": "C++",
+        "passed": true,
+        "diagnostic": ""
+      },
+      {
+        "id": 4,
+        "lang": "C++",
+        "passed": false,
+        "diagnostic": "test: test.cpp:17: int main(): Assertion `countRuns({1,1,0,0,1})==3' failed.\n"
+      },
+      {
+        "id": 5,
+        "lang": "Java",
+        "passed": true,
+        "diagnostic": ""
+      },
+      {
+        "id": 6,
+        "lang": "Java",
+        "passed": true,
+        "diagnostic": ""
+      }
+    ]
+  },
+  "guarded": {
+    "passed": 4,
+    "total": 6,
+    "details": [
+      {
+        "id": 1,
+        "lang": "Python",
+        "passed": true,
+        "diagnostic": ""
+      },
+      {
+        "id": 2,
+        "lang": "Python",
+        "passed": false,
+        "diagnostic": "  File \"<fixture>/test.py\", line 9\n    assert fn(10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000\n             ^\nSyntaxError: '(' was never closed\n"
+      },
+      {
+        "id": 3,
+        "lang": "C++",
+        "passed": true,
+        "diagnostic": ""
+      },
+      {
+        "id": 4,
+        "lang": "C++",
+        "passed": false,
+        "diagnostic": "test: test.cpp:17: int main(): Assertion `countRuns({1,1,0,0,1})==3' failed.\n"
+      },
+      {
+        "id": 5,
+        "lang": "Java",
+        "passed": true,
+        "diagnostic": ""
+      },
+      {
+        "id": 6,
+        "lang": "Java",
+        "passed": true,
+        "diagnostic": ""
+      }
+    ]
+  }
+}

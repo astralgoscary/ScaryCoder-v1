@@ -1,0 +1,108 @@
+create	Напиши функцию Python, которая группирует числа по чётности.
+create	Создай программу C++, читающую температуру и переводящую её в градусы Фаренгейта.
+create	Реализуй класс Java со стеком на ArrayDeque.
+create	Нужен новый калькулятор в одном HTML-файле.
+create	Сделай REST-обработчик для чтения каталога товаров.
+create	Добавь функцию поиска первого индекса элемента.
+create	С нуля напиши Telegram-бота с обычной командой приветствия.
+create	Разработай консольный конвертер CSV в JSON.
+create	Сгенерируй сортировку списка строк по длине.
+create	Мне нужна новая программа для подсчёта строк.
+create	Implement a Python function that computes moving averages.
+create	Write a new Java class for a date counter.
+create	Create a C++ console program for unit conversion.
+create	Add a function that validates a menu choice.
+create	Build a small HTML timer with a start button.
+create	Generate a new helper that merges intervals.
+create	Make a function taking two strings and returning their common prefix.
+create	Сделай алгоритм проверки строки на палиндром.
+fix	Исправь ошибку индекса, когда список пуст.
+fix	Почини функцию, она пропускает последний элемент.
+fix	Устрани NullPointerException в Java при пустом значении.
+fix	Найди и поправь деление на ноль.
+fix	Код возвращает неправильный ответ для отрицательных чисел, исправь.
+fix	После запуска падает TypeError; почини программу.
+fix	Исправь off-by-one в цикле C++.
+fix	Этот цикл зависает при нулевом числе, убери зависание.
+fix	Убери утечку памяти в существующем алгоритме.
+fix	Отладь ошибку и сохрани прежнее имя функции.
+fix	Fix the off-by-one error without changing the API.
+fix	Repair this Python function for an empty list.
+fix	The method gives the wrong result for duplicates; correct it.
+fix	Resolve the crash when input is null.
+fix	Correct the boundary condition and keep the signature.
+fix	Debug and patch the infinite loop here.
+fix	Пофикси неверное сравнение в условии.
+fix	Перепиши условие так, чтобы существующая функция перестала падать.
+test	Напиши модульные тесты для этой функции.
+test	Добавь pytest-тесты на пустой и непустой список.
+test	Сделай тест на assert для граничных случаев.
+test	Покрой существующий код тестами, исходник не меняй.
+test	Создай набор тестов для сортировки.
+test	Добавь тест для случая деления на ноль.
+test	Напиши JUnit-проверки для Java-класса.
+test	Составь юнит-тест для C++ функции.
+test	Сделай проверку ожидаемых значений в тестовом файле.
+test	Тестируй метод для ноля, единицы и отрицательного числа.
+test	Write unit tests for the parser.
+test	Add assertions for edge cases, keep the implementation unchanged.
+test	Create pytest cases for invalid input.
+test	Test this Java method using JUnit.
+test	Write a test file for the two helper functions.
+test	Add a regression test for duplicate numbers.
+test	Нужны отдельно тесты на крайние случаи.
+test	Подготовь проверку поведения кода тестовыми данными.
+refactor	Отрефактори код без изменения результата.
+refactor	Упрости функцию, сохрани поведение.
+refactor	Убери дублирование, публичный интерфейс оставь как есть.
+refactor	Перепиши код в более читаемом виде, логика должна остаться прежней.
+refactor	Выдели повторяющийся участок в общий метод.
+refactor	Замени длинное условие на понятные именованные функции.
+refactor	Улучши структуру этой функции без функциональных изменений.
+refactor	Переименуй локальные переменные и сохрани API.
+refactor	Раздели монолитный метод на детали.
+refactor	Приведи код к нормальному стилю без изменения поведения.
+refactor	Refactor this function while preserving its behavior.
+refactor	Simplify the implementation and remove duplication.
+refactor	Extract a reusable private helper.
+refactor	Make this cleaner without changing the public API.
+refactor	Reorganize this module for readability, but keep the outputs.
+refactor	Replace repeated logic with a shared function.
+refactor	Сократи вложенность ветвлений, сохрани поведение.
+refactor	Почисти структуру, не исправляй бизнес-логику.
+build	Собери эту программу в запускаемый JAR.
+build	Скомпилируй C++ исходник в Windows EXE.
+build	Подготовь точку входа и команду сборки.
+build	Как упаковать данный Java-класс в исполняемый jar?
+build	Настрой Gradle для сборки проекта.
+build	Добавь Maven POM и команду package для результата.
+build	Напиши минимальный CMakeLists для этой программы.
+build	Мне нужен исходник, пригодный для компиляции в один exe.
+build	Подскажи команду javac и jar для этих файлов.
+build	Получить дистрибутив из исходников, а не писать новую логику.
+build	Package this Java program as a runnable JAR.
+build	Compile this C++ source for Windows x64.
+build	Configure Maven to build a JAR from this project.
+build	Write the build configuration and flag missing dependencies.
+build	Prepare a Gradle build and identify the entrypoint.
+build	Create a CMake target for this executable.
+build	Сделай собираемую версию программы с main.
+build	Собери и укажи, какой компилятор нужен.
+review	Объясни, что делает этот код.
+review	Посмотри на функцию: где тут слабые места?
+review	Проведи ревью кода, ничего не переписывай.
+review	Почему этот алгоритм медленный? Объясни сложность.
+review	Разбери этот Java класс по частям.
+review	Покажи, какие ошибки возможны, но не меняй исходник.
+review	Оцени читаемость, стабильность и понятность решения.
+review	Расскажи, как работает этот цикл.
+review	Что означает эта строка C++?
+review	Проверь идею и объясни, в чём риск.
+review	Review this code and explain the most important issues.
+review	Explain this function, do not rewrite it.
+review	What is the runtime complexity of this algorithm?
+review	Assess readability and correctness, no patch requested.
+review	Walk me through this Java method.
+review	Why might this approach fail on large arrays?
+review	Поясни, почему эти две реализации отличаются.
+review	Прочитай код и перечисли замечания без правок.
