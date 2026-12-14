@@ -361,6 +361,8 @@ public class Main extends Activity {
                     case "library-context.js":type="application/javascript";break;
                     case "quality.js":type="application/javascript";break;
                     case "minecraft-projects.js":type="application/javascript";break;
+                    case "minecraft-plan-weights.js":type="application/javascript";break;
+                    case "minecraft-planner.js":type="application/javascript";break;
                     case "idea.css":type="text/css";break;
                     case "manifest.webmanifest":type="application/manifest+json";break;
                     case "icon.png":type="image/png";break;

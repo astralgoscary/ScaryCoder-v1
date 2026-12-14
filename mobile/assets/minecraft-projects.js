@@ -64,7 +64,7 @@ rootProject.name = 'idea-fabric-mod'
   return m?{name:m[1].toLowerCase(),text:m[2]||m[3]}:null
  }
  function starter(kind,name='idea',reply='ScaryCoder Idea'){
-  if(!/^[a-z][a-z0-9_]{0,31}$/.test(name))return ''
+  if(!/^[a-z][a-z0-9_]{0,31}$/.test(name)||new Set(['stop','restart','op','deop','ban','ban-ip','unban','pardon','kick','whitelist','kill','gamemode','tp','teleport','give','reload','seed','execute']).has(name))return ''
   const literal=JSON.stringify(String(reply).slice(0,200).replace(/[\u0000-\u001f\u007f\u2028\u2029]/g,' '))
   const command=JSON.stringify(name)
   if(kind==='fabric')return [
@@ -99,6 +99,37 @@ rootProject.name = 'idea-fabric-mod'
   ].join('\n')+'\n'
   return ''
  }
- const api={contract,files,matches,targets,starter,commandQuery}
+ function joinStarter(kind,message){
+  const literal=JSON.stringify(String(message).slice(0,200).replace(/[\u0000-\u001f\u007f\u2028\u2029]/g,' '))
+  if(kind==='fabric')return [
+   'package app.scarycoder.fabric;',
+   'import net.fabricmc.api.ModInitializer;',
+   'import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;',
+   'import net.minecraft.network.chat.Component;',
+   'public final class IdeaMod implements ModInitializer {',
+   '  @Override public void onInitialize() {',
+   '    ServerPlayConnectionEvents.JOIN.register((handler, sender, server) ->',
+   '      handler.getPlayer().sendSystemMessage(Component.literal('+literal+')));',
+   '  }',
+   '}',
+  ].join('\n')+'\n'
+  if(kind==='paper')return [
+   'package app.scarycoder.paper;',
+   'import org.bukkit.event.EventHandler;',
+   'import org.bukkit.event.Listener;',
+   'import org.bukkit.event.player.PlayerJoinEvent;',
+   'import org.bukkit.plugin.java.JavaPlugin;',
+   'public final class IdeaPlugin extends JavaPlugin implements Listener {',
+   '  @Override public void onEnable() {',
+   '    getServer().getPluginManager().registerEvents(this, this);',
+   '  }',
+   '  @EventHandler public void onJoin(PlayerJoinEvent event) {',
+   '    event.getPlayer().sendMessage('+literal+');',
+   '  }',
+   '}',
+  ].join('\n')+'\n'
+  return ''
+ }
+ const api={contract,files,matches,targets,starter,joinStarter,commandQuery}
  if(typeof module==='object'&&module.exports)module.exports=api;else root.ScaryMinecraft=api
 })(globalThis)

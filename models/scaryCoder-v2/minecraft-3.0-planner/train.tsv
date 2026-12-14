@@ -1,0 +1,74 @@
+command	Сделай команду /hello, чтобы она отвечала «Привет».
+command	Нужна команда /ping с сообщением «Понг».
+command	Добавь /rules и выводи «Уважайте постройки» тому, кто её вызвал.
+command	Игрок пишет /info, пусть получает «Сервер работает».
+command	По команде /about показать строку «Тестовый сервер».
+command	Серверная команда /tip должна сказать «Возьми кровать».
+command	Когда пользователь вводит /hi, ответь ему «Привет».
+command	Сделай простую команду /sayhi с ответом «Хай».
+command	Команда /where → «На спавне».
+command	На /guide отвечай «Начни с дерева».
+command	Пусть /status возвращает «Готово».
+command	Хочу команду /welcome, которая пишет «Рады видеть».
+command	Команда /a: «Один».
+command	Ответ для /info — «Описание».
+command	Make a server command /ping that replies "Pong".
+command	Add a command /rules that sends "Be kind" to the caller.
+command	When invoked, /hello should respond with "Hello".
+command	Register /about and print "Creative server" to the sender.
+command	Show the caller a fixed message "Ready" for /ready.
+command	Simple chat reply command /tip with text "Pack a bed".
+command	Подскажи через /faq, пусть текст ответа «Доступные команды».
+command	Вызываю /helpme и получаю сообщение «Готов помочь».
+command	На ввод /welcome выводить частное сообщение «Добро пожаловать».
+command	Добавить личный текст «Смотри в чат» через команду /notice.
+join	Приветствуй игрока при входе сообщением «С возвращением».
+join	Когда игрок заходит на сервер, напиши ему «Добро пожаловать».
+join	Отправь сообщение «Привет» игроку при подключении.
+join	Хочу приветствие при входе на сервер «Удачной игры».
+join	Если игрок подключился, покажи ему «Здравствуйте».
+join	При заходе в мир скажи игроку «Здесь уютно».
+join	При появлении нового подключения отправь игроку «Добро пожаловать».
+join	Сообщение при входе: «Рады видеть».
+join	Сделай личное приветствие вошедшему игроку «Приветствую».
+join	Отвечай «Хорошего дня» тому, кто только что зашёл на сервер.
+join	Когда пользователь присоединяется, напиши ему «Хай».
+join	Нужно приветствие для входящего игрока с текстом «Вперёд».
+join	Welcome a player on join with a private "Welcome back".
+join	Send the joining player "Hello there" when they connect.
+join	Greet a player when they arrive with "Enjoy your stay".
+join	On player login, send them "Hi".
+join	Trigger a greeting "Welcome" after joining the server.
+join	Private join greeting with message "Hello traveller".
+join	При входе отправлять вошедшему «Сервер открыт».
+join	Слова «Доброе утро» должны получить те, кто подключается.
+join	Напиши «Привет, путник» в личный чат при присоединении.
+join	Каждому при заходе показать «Проверь правила».
+join	Нужен текст «Играй честно» для входа игрока.
+join	На событие подключения вывести новому игроку «Добро пожаловать».
+other	Добавь предмет с рецептом и распределением по вкладке.
+other	Создай мод с сундуками и крафтом.
+other	Покажи здоровье возле имени игрока на клиенте.
+other	Обнови все звуки у существ и предметов.
+other	Сделай команду /home, которая телепортирует на сохранённый спавн.
+other	При входе выдавай предмет и монеты.
+other	Выдавай привилегию игроку по команде /grant.
+other	При первом входе выдай стартовый набор.
+other	Разошли на весь сервер «К нам кого-то занесло».
+other	Нужны команды /one и /two со списком прав.
+other	По команде /menu открой инвентарь с кнопками.
+other	Создай телеграм-бота для заметок.
+other	Замени биом и добавь цветы в мире.
+other	Защити мир от разрушения чужих блоков.
+other	Use a custom crafting recipe and add an item.
+other	Create a scoreboard showing ping and TPS.
+other	Make a server command /ban to ban a selected player.
+other	Broadcast a public join message to all online players.
+other	Show the player an inventory GUI when they enter the world.
+other	Teleport users with /home and give them permission nodes.
+other	Add a permission-restricted /admin to change gamemode.
+other	Добавь меню входа с выдачей стартовых предметов.
+other	Команда /hi отправляет приветствие и записывает ник в файл.
+other	Когда игрок уходит, напиши «Пока».
+other	Когда игрок входит, запусти другую команду и включи звук.
+other	Добавь приватные регионы с хранением в базе.

@@ -1,0 +1,118 @@
+{
+  "raw": 14,
+  "total": 18,
+  "auto": 11,
+  "incorrect": 0,
+  "fallback": 7,
+  "old": 0,
+  "results": [
+    {
+      "expected": "command",
+      "predicted": "command",
+      "automatic": "command",
+      "text": "Напиши ответ «Камера готова» на команду /photo."
+    },
+    {
+      "expected": "command",
+      "predicted": "command",
+      "automatic": "command",
+      "text": "Хочу, чтобы /road возвращала «Путь свободен»."
+    },
+    {
+      "expected": "command",
+      "predicted": "command",
+      "automatic": "command",
+      "text": "Покажи автору команды /level текст «Твой уровень»."
+    },
+    {
+      "expected": "command",
+      "predicted": "command",
+      "automatic": "command",
+      "text": "Сделай команду /sign с фиксированным сообщением «Принято»."
+    },
+    {
+      "expected": "command",
+      "predicted": "command",
+      "automatic": "command",
+      "text": "Let /weather reply \"Clear skies\" to its sender."
+    },
+    {
+      "expected": "command",
+      "predicted": "command",
+      "automatic": "command",
+      "text": "A literal message \"Server open\" when /state is called."
+    },
+    {
+      "expected": "join",
+      "predicted": "join",
+      "automatic": "join",
+      "text": "Пусть человек при присоединении к серверу получит «Доброго пути»."
+    },
+    {
+      "expected": "join",
+      "predicted": "join",
+      "automatic": "join",
+      "text": "При подключении напиши именно ему «Рады тебе»."
+    },
+    {
+      "expected": "join",
+      "predicted": "join",
+      "automatic": null,
+      "text": "Когда игрок впервые загрузит лобби, поприветствуй его «Хай»."
+    },
+    {
+      "expected": "join",
+      "predicted": "join",
+      "automatic": "join",
+      "text": "Личное сообщение «На связи» при заходе игрока."
+    },
+    {
+      "expected": "join",
+      "predicted": "join",
+      "automatic": "join",
+      "text": "When a player joins, whisper \"Welcome aboard\" to that player."
+    },
+    {
+      "expected": "join",
+      "predicted": "join",
+      "automatic": "join",
+      "text": "For each connecting player, send them \"Good to see you\"."
+    },
+    {
+      "expected": "other",
+      "predicted": "other",
+      "automatic": null,
+      "text": "По /gift выдай топор и напиши «Держи»."
+    },
+    {
+      "expected": "other",
+      "predicted": "join",
+      "automatic": null,
+      "text": "При входе игрока объявляй об этом всем в общем чате: «Новый игрок»."
+    },
+    {
+      "expected": "other",
+      "predicted": "command",
+      "automatic": null,
+      "text": "Сделай /check только для операторов, ответ пусть будет «Готов»."
+    },
+    {
+      "expected": "other",
+      "predicted": "command",
+      "automatic": null,
+      "text": "Команда /money проверяет баланс, а затем пишет «Зачислено»."
+    },
+    {
+      "expected": "other",
+      "predicted": "other",
+      "automatic": null,
+      "text": "Add a custom sword and give it on first join."
+    },
+    {
+      "expected": "other",
+      "predicted": "command",
+      "automatic": null,
+      "text": "After /hello runs, teleport me to spawn and display \"Hello\"."
+    }
+  ]
+}

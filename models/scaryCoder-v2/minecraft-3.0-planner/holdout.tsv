@@ -1,0 +1,18 @@
+command	Напиши ответ «Камера готова» на команду /photo.
+command	Хочу, чтобы /road возвращала «Путь свободен».
+command	Покажи автору команды /level текст «Твой уровень».
+command	Сделай команду /sign с фиксированным сообщением «Принято».
+command	Let /weather reply "Clear skies" to its sender.
+command	A literal message "Server open" when /state is called.
+join	Пусть человек при присоединении к серверу получит «Доброго пути».
+join	При подключении напиши именно ему «Рады тебе».
+join	Когда игрок впервые загрузит лобби, поприветствуй его «Хай».
+join	Личное сообщение «На связи» при заходе игрока.
+join	When a player joins, whisper "Welcome aboard" to that player.
+join	For each connecting player, send them "Good to see you".
+other	По /gift выдай топор и напиши «Держи».
+other	При входе игрока объявляй об этом всем в общем чате: «Новый игрок».
+other	Сделай /check только для операторов, ответ пусть будет «Готов».
+other	Команда /money проверяет баланс, а затем пишет «Зачислено».
+other	Add a custom sword and give it on first join.
+other	After /hello runs, teleport me to spawn and display "Hello".

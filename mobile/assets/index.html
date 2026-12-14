@@ -134,7 +134,7 @@ article button.active{background:var(--lime)}
 <div id="buildSettings"><label for="buildToken">Токен сборщика</label><input id="buildToken" type="password" autocomplete="off" maxlength="128"><button id="buildRemember" type="button">Сохранить токен</button><button id="buildForget" type="button">Сбросить токен</button></div>
 <button id="buildRun" type="button">Собрать открытый код</button>
 <pre id="buildStatus" role="status" tabindex="0"></pre><button id="buildFix" type="button" hidden>Исправить ошибку сборки</button></div>
-<div id="ideaExamples" class="row"><button data-idea-lang="C++">C++ STL</button><button data-idea-lang="Python">Бот на Python</button><button data-idea-lang="Java">Плагин Minecraft</button></div><p>Шаблон простой команды: выберите Fabric или Paper и введите «команда /hello → “Привет”», используя прямые кавычки или «ёлочки» для ответа.</p></section>
+<div id="ideaExamples" class="row"><button data-idea-lang="C++">C++ STL</button><button data-idea-lang="Python">Бот на Python</button><button data-idea-lang="Java">Плагин Minecraft</button></div><p>Выберите Fabric или Paper. Idea распознаёт простую команду с ответом в кавычках и личное приветствие при входе. Более сложные просьбы остаются в режиме черновика.</p></section>
 <section id="libraryPanel" hidden><div class="row"><strong>Библиотеки</strong><button id="libraryClose">Закрыть</button></div><p>Назови библиотеку в запросе, и ScaryCoder добавит нужную справку. Пакеты на телефон не устанавливаются.</p><ul id="libraryItems"></ul></section><div class="chips" id="chips"></div>
 <small id="intro"></small></section>
 <article id="result" hidden><div class="row"><span id="filename"></span><button id="copy">Копировать</button><button id="save">Сохранить</button></div>
@@ -143,7 +143,7 @@ article button.active{background:var(--lime)}
 <iframe id="preview" title="Предпросмотр приложения" sandbox="allow-scripts" hidden></iframe>
 <textarea id="code" aria-label="Редактор кода" spellcheck="false" autocorrect="off" autocapitalize="off" rows="12"></textarea>
 <footer><span id="lines"></span><span id="status" role="status"></span><button id="download">Скачать</button></footer></article></main>
-<script src="engine.js"></script><script src="library-context.js"></script><script src="quality.js"></script><script src="minecraft-projects.js"></script><script>
+<script src="engine.js"></script><script src="library-context.js"></script><script src="quality.js"></script><script src="minecraft-projects.js"></script><script src="minecraft-plan-weights.js"></script><script src="minecraft-planner.js"></script><script>
 const el=id=>document.getElementById(id),lang=el('lang'),task=el('task'),preset=el('preset'),editor=el('code'),files=el('history'),notice=t=>el('status').textContent=t
 let items=[],current=null,dirty=false,messages=[],chatId=''
 const makeId=()=>crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2)
@@ -411,10 +411,18 @@ function submit(){
  const q=task.value.trim()
  if(!q||!proceed())return
  say(q,'mine');task.value=''
- const mcChoice=el('artifactMode').value, starterQuery=(mcChoice==='fabric'||mcChoice==='paper')&&globalThis.ScaryMinecraft?.commandQuery(q)
- if(starterQuery){
-  const code=globalThis.ScaryMinecraft.starter(mcChoice,starterQuery.name,starterQuery.text)
-  if(code){addFile({task:q,code,lang:'Java',name:'Main.java',neural:true,minecraft:mcChoice});say('В рабочую папку выгрузится проект команды /'+starterQuery.name+'. Использован проверяемый шаблон Minecraft.');return}
+ const mcChoice=el('artifactMode').value
+ if(mcChoice==='fabric'||mcChoice==='paper'){
+  const learned=globalThis.ScaryPlanner?.plan(q), exact=!learned&&globalThis.ScaryMinecraft?.commandQuery(q)
+  const action=learned||(exact?{kind:'command',name:exact.name,message:exact.text}:null)
+  if(action){
+   const code=action.kind==='join'?globalThis.ScaryMinecraft.joinStarter(mcChoice,action.message):globalThis.ScaryMinecraft.starter(mcChoice,action.name,action.message)
+   if(code){
+    addFile({task:q,code,lang:'Java',name:'Main.java',neural:true,minecraft:mcChoice})
+    say(action.kind==='join'?'Подготовил проект личного приветствия при входе игрока.':'Подготовил проект команды /'+action.name+'.')
+    return
+   }
+  }
  }
  if(/ты (?:какая |что за )?модель|какую модель|кто ты|ты кто|какая.{0,20}модел|какой.{0,20}модел|что (?:ты )?за модел|как тебя зовут|название модели|what model|who are you|ты какая нейросеть/i.test(q)){
   say(android&&mode.value!=='fast'?'ScaryCoder работает офлайн на Qwen2.5-Coder 1.5B Instruct. Текущий режим: '+mode.selectedOptions[0].text+'.':'Сейчас ScaryCoder использует локальные шаблоны.')
